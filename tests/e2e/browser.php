@@ -518,5 +518,24 @@ check( 'subdirectory install: callback under the WordPress address', WP . '/wp-l
 check( '... logout return too', WP . '/wp-login.php?loggedout=true' === ( $u[1] ?? '' ), implode( '|', $u ) );
 check( '... and Connect sends the base that matches the callback', ( $u[2] ?? '' ) . '/wp-login.php?faable-auth=callback' === ( $u[0] ?? '' ), implode( '|', $u ) );
 
+// --- Translations shipped in languages/ (1.4.0): the site's locale picks them.
+echo "Translations\n";
+// The admin's own language (user meta `locale`, what wp-admin uses): the
+// site language (WPLANG) needs WordPress's core pack installed, which the
+// test does not download.
+$user_ids = array_filter( explode( ' ', wp_cli( 'user list --field=ID --format=ids' ) ) );
+foreach ( array( 'ca' => 'Tancament de sessió pel canal posterior', 'es_ES' => 'Cierre de sesión back-channel', 'de_DE' => 'Back-Channel-Abmeldung' ) as $locale => $text ) {
+	foreach ( $user_ids as $uid ) {
+		wp_cli( "user meta update $uid locale $locale" );
+	}
+	$r = $e->get( WP . '/wp-admin/options-general.php?page=faable-auth' );
+	check( "settings page in $locale", str_contains( $r['body'], $text ), substr( strip_tags( $r['body'] ), 0, 200 ) );
+}
+foreach ( $user_ids as $uid ) {
+	wp_cli( "user meta delete $uid locale" );
+}
+$r = $e->get( WP . '/wp-admin/options-general.php?page=faable-auth' );
+check( '... and back to English', str_contains( $r['body'], 'Back-channel logout: when a Faable session ends' ) );
+
 echo "\n$count checks, $fails failed\n";
 exit( $fails ? 1 : 0 );

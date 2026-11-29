@@ -1,0 +1,619 @@
+# Copyright (C) 2026 Faable
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Faable Auth 1.4.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/faable-auth\n"
+"Last-Translator: Faable <hello@faable.com>\n"
+"Language-Team: Faable\n"
+"Language: es_ES\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"POT-Creation-Date: 2026-11-29T16:17:03+00:00\n"
+"PO-Revision-Date: 2026-11-29 17:00+0000\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: faable-auth\n"
+
+#. Plugin Name of the plugin
+#: faable-auth.php
+#: src/Admin.php:79
+#: src/Admin.php:150
+#: src/Admin.php:175
+#: src/Admin.php:538
+msgid "Faable Auth"
+msgstr "Faable Auth"
+
+#. Plugin URI of the plugin
+#: faable-auth.php
+msgid "https://github.com/faablecloud/faable-auth-wordpress"
+msgstr "https://github.com/faablecloud/faable-auth-wordpress"
+
+#. Description of the plugin
+#: faable-auth.php
+msgid "Sign in to WordPress with Faable Auth (OpenID Connect). Replaces the password login, syncs roles on every login and accepts Faable machine-to-machine tokens on the REST API."
+msgstr "Accede a WordPress con Faable Auth (OpenID Connect). Sustituye el acceso con contraseña, sincroniza los perfiles en cada acceso y acepta tokens máquina a máquina de Faable en la API REST."
+
+#. Author of the plugin
+#: faable-auth.php
+msgid "Faable"
+msgstr "Faable"
+
+#. Author URI of the plugin
+#: faable-auth.php
+msgid "https://faable.com"
+msgstr "https://faable.com"
+
+#: src/Admin.php:79
+#: src/Admin.php:129
+msgid "Sign-in"
+msgstr "Acceso"
+
+#: src/Admin.php:83
+msgid "Managed by Faable Auth"
+msgstr "Gestionado por Faable Auth"
+
+#: src/Admin.php:84
+msgid "This user signs in with Faable. Email and password are managed in Faable Auth. The role is synced from the tenant on every login, and a role changed here is changed there too."
+msgstr "Este usuario accede con Faable. El correo electrónico y la contraseña se gestionan en Faable Auth. El perfil se sincroniza desde el tenant en cada acceso, y un perfil cambiado aquí también se cambia allí."
+
+#: src/Admin.php:86
+msgid "Open in the Faable dashboard"
+msgstr "Abrir en el panel de Faable"
+
+#: src/Admin.php:89
+msgid "Local service user"
+msgstr "Usuario de servicio local"
+
+#: src/Admin.php:90
+msgid "Not a Faable Auth user: it cannot log in to wp-admin, but it can call the REST API with an Application Password (listed in Settings → Faable Auth)."
+msgstr "No es un usuario de Faable Auth: no puede acceder a wp-admin, pero puede llamar a la API REST con una contraseña de aplicación (se indica en Ajustes → Faable Auth)."
+
+#: src/Admin.php:92
+msgid "Not linked to Faable Auth yet."
+msgstr "Aún no está vinculado a Faable Auth."
+
+#: src/Admin.php:93
+msgid "Linked on this person's first Faable sign-in with the same, verified email; until then this account cannot log in."
+msgstr "Se vinculará la primera vez que esta persona acceda con Faable con el mismo correo electrónico verificado; hasta entonces, esta cuenta no puede acceder."
+
+#. translators: %s: the error Faable Auth answered
+#: src/Admin.php:98
+#, php-format
+msgid "Could not sync this user to Faable Auth: %s"
+msgstr "No se ha podido sincronizar este usuario con Faable Auth: %s"
+
+#: src/Admin.php:102
+msgid "Sync to Faable Auth"
+msgstr "Sincronizar con Faable Auth"
+
+#: src/Admin.php:103
+msgid "Creates this user in the Faable Auth tenant (or links the one with the same email) with its WordPress password and role."
+msgstr "Crea este usuario en el tenant de Faable Auth (o vincula el que tenga el mismo correo electrónico) con su contraseña y su perfil de WordPress."
+
+#: src/Admin.php:115
+#: src/Admin.php:256
+#: src/Admin.php:439
+msgid "You are not allowed to do this."
+msgstr "No tienes permisos para hacer esto."
+
+#: src/Admin.php:151
+msgid "Service (Application Password)"
+msgstr "Servicio (contraseña de aplicación)"
+
+#: src/Admin.php:152
+msgid "Not linked"
+msgstr "No vinculado"
+
+#: src/Admin.php:155
+msgid "sync failed"
+msgstr "error de sincronización"
+
+#: src/Admin.php:166
+#: src/Admin.php:548
+msgid "Documentation"
+msgstr "Documentación"
+
+#: src/Admin.php:184
+msgid "Settings"
+msgstr "Ajustes"
+
+#: src/Admin.php:274
+msgid "The connection expired or was started by someone else. Press \"Connect with Faable\" again."
+msgstr "La conexión ha caducado o la inició otra persona. Vuelve a pulsar «Conectar con Faable»."
+
+#: src/Admin.php:277
+msgid "The connection was cancelled in Faable."
+msgstr "La conexión se canceló en Faable."
+
+#. translators: %s: error from Faable
+#: src/Admin.php:299
+#, php-format
+msgid "Faable refused the connection: %s"
+msgstr "Faable ha rechazado la conexión: %s"
+
+#: src/Admin.php:305
+msgid "Faable answered without the client credentials."
+msgstr "Faable ha respondido sin las credenciales del cliente."
+
+#: src/Admin.php:326
+msgid "Connected. Test the sign-in with Faable below: the native login stays on until a test sign-in as an administrator works."
+msgstr "Conectado. Prueba el acceso con Faable aquí debajo: el acceso nativo sigue activo hasta que funcione un acceso de prueba como administrador."
+
+#: src/Admin.php:363
+msgid "The domain must be an https URL, e.g. https://acme.auth.faable.link"
+msgstr "El dominio debe ser una URL https, p. ej., https://acme.auth.faable.link"
+
+#: src/Admin.php:377
+msgid "The role prefix must be lowercase letters, digits and hyphens (up to 40), e.g. blog"
+msgstr "El prefijo de perfil solo puede contener letras minúsculas, dígitos y guiones (hasta 40), p. ej., blog"
+
+#: src/Admin.php:393
+msgid "Settings saved."
+msgstr "Ajustes guardados."
+
+#: src/Admin.php:405
+msgid "Connect the site first."
+msgstr "Primero conecta el sitio."
+
+#: src/Admin.php:429
+msgid "Disconnected. The native WordPress login is back until you connect again."
+msgstr "Desconectado. El acceso nativo de WordPress vuelve a estar activo hasta que vuelvas a conectar."
+
+#: src/Admin.php:450
+msgid "This site is managed by Faable: its Faable Auth connection cannot be changed here."
+msgstr "Este sitio está gestionado por Faable: su conexión con Faable Auth no se puede cambiar aquí."
+
+#: src/Admin.php:482
+msgid "Faable Auth is installed."
+msgstr "Faable Auth está instalado."
+
+#: src/Admin.php:482
+msgid "Connect it to your Faable Auth tenant in a few clicks: sign in to Faable, pick the project and the tenant."
+msgstr "Conéctalo a tu tenant de Faable Auth en unos pocos clics: accede a Faable y elige el proyecto y el tenant."
+
+#: src/Admin.php:482
+msgid "Configure"
+msgstr "Configurar"
+
+#: src/Admin.php:485
+msgid "Faable Auth is connected, but the native login is still on until you test the sign-in with Faable."
+msgstr "Faable Auth está conectado, pero el acceso nativo sigue activo hasta que pruebes el acceso con Faable."
+
+#: src/Admin.php:485
+msgid "Test sign-in"
+msgstr "Probar el acceso"
+
+#: src/Admin.php:488
+msgid "Faable Auth is managed by Faable on this site, but its configuration is incomplete: the native login is active. Contact Faable support."
+msgstr "En este sitio, Faable Auth está gestionado por Faable, pero su configuración está incompleta: el acceso nativo está activo. Contacta con el soporte de Faable."
+
+#: src/Admin.php:491
+msgid "Faable Auth: the stored client secret cannot be decrypted (the site salts changed). The native login is active again; reconnect in Settings → Faable Auth."
+msgstr "Faable Auth: el secreto del cliente guardado no se puede descifrar (las salts del sitio han cambiado). El acceso nativo vuelve a estar activo; vuelve a conectar en Ajustes → Faable Auth."
+
+#: src/Admin.php:494
+msgid "Faable Auth emergency access is ON: password logins are accepted. Remove FAABLE_AUTH_BREAK_GLASS once Faable Auth is reachable."
+msgstr "El acceso de emergencia de Faable Auth está ACTIVADO: se aceptan accesos con contraseña. Elimina FAABLE_AUTH_BREAK_GLASS en cuanto Faable Auth vuelva a estar disponible."
+
+#. translators: %s: env var / constant name
+#: src/Admin.php:518
+#, php-format
+msgid "Set by %s (environment or wp-config.php)."
+msgstr "Definido por %s (entorno o wp-config.php)."
+
+#: src/Admin.php:541
+msgid "Managed by Faable"
+msgstr "Gestionado por Faable"
+
+#: src/Admin.php:541
+msgid "this site signs in with Faable Auth."
+msgstr "en este sitio se accede con Faable Auth."
+
+#: src/Admin.php:542
+msgid "Faable created this site's client in your project's Faable Auth tenant and keeps it connected while the site is hosted on Faable. Who can sign in, and with which role, is managed in Faable Auth (roles of the tenant)."
+msgstr "Faable creó el cliente de este sitio en el tenant de Faable Auth de tu proyecto y lo mantiene conectado mientras el sitio esté alojado en Faable. Quién puede acceder, y con qué perfil, se gestiona en Faable Auth (perfiles del tenant)."
+
+#: src/Admin.php:547
+msgid "Manage users and roles in Faable"
+msgstr "Gestionar usuarios y perfiles en Faable"
+
+#: src/Admin.php:550
+msgid "Opens your Faable Auth tenant in the Faable dashboard: invite users, give them a role (administrator, editor, author…) and see who signed in."
+msgstr "Abre tu tenant de Faable Auth en el panel de Faable: invita a usuarios, asígnales un perfil (administrador, editor, autor…) y consulta quién ha accedido."
+
+#: src/Admin.php:553
+msgid "Connection"
+msgstr "Conexión"
+
+#. translators: 1: tenant domain, 2: client id
+#: src/Admin.php:558
+#, php-format
+msgid "Signing in through %1$s (client %2$s)."
+msgstr "Se accede a través de %1$s (cliente %2$s)."
+
+#: src/Admin.php:562
+msgid "Not connected: the native WordPress login is active. Connect with Faable, test the sign-in, and from then on only Faable sign-in is accepted."
+msgstr "No conectado: el acceso nativo de WordPress está activo. Conecta con Faable, prueba el acceso y, a partir de entonces, solo se aceptará el acceso con Faable."
+
+#: src/Admin.php:567
+msgid "native WordPress login"
+msgstr "acceso nativo de WordPress"
+
+#: src/Admin.php:568
+msgid "Faable only"
+msgstr "solo Faable"
+
+#: src/Admin.php:569
+msgid "Faable and passwords (emergency access ON)"
+msgstr "Faable y contraseñas (acceso de emergencia ACTIVADO)"
+
+#: src/Admin.php:569
+msgid "Faable and passwords, until a test sign-in works"
+msgstr "Faable y contraseñas, hasta que funcione un acceso de prueba"
+
+#. translators: %s: login mode
+#: src/Admin.php:572
+#, php-format
+msgid "Login mode: %s."
+msgstr "Modo de acceso: %s."
+
+#: src/Admin.php:577
+msgid "Test the sign-in with Faable"
+msgstr "Prueba el acceso con Faable"
+
+#: src/Admin.php:578
+msgid "The native login stays on until you sign in with Faable as an administrator of this site: then only Faable sign-in is accepted. If the test fails, nothing changes and you can still log in with your password."
+msgstr "El acceso nativo sigue activo hasta que accedas con Faable como administrador de este sitio: a partir de ese momento solo se acepta el acceso con Faable. Si la prueba falla, no cambia nada y puedes seguir accediendo con tu contraseña."
+
+#: src/Admin.php:582
+msgid "Test sign-in with Faable"
+msgstr "Probar el acceso con Faable"
+
+#: src/Admin.php:590
+msgid "Reconnect with Faable"
+msgstr "Volver a conectar con Faable"
+
+#: src/Admin.php:590
+msgid "Connect with Faable"
+msgstr "Conectar con Faable"
+
+#: src/Admin.php:596
+msgid "Disconnect"
+msgstr "Desconectar"
+
+#: src/Admin.php:606
+msgid "Client"
+msgstr "Cliente"
+
+#: src/Admin.php:608
+#: src/Admin.php:622
+msgid "Tenant domain"
+msgstr "Dominio del tenant"
+
+#: src/Admin.php:609
+#: src/Admin.php:623
+msgid "Client ID"
+msgstr "ID del cliente"
+
+#: src/Admin.php:610
+#: src/Admin.php:625
+msgid "Client secret"
+msgstr "Secreto del cliente"
+
+#: src/Admin.php:610
+msgid "Set by Faable."
+msgstr "Definido por Faable."
+
+#: src/Admin.php:611
+msgid "Redirect URI"
+msgstr "URI de redirección"
+
+#: src/Admin.php:613
+#: src/Admin.php:633
+msgid "API audience (optional)"
+msgstr "Audiencia de la API (opcional)"
+
+#: src/Admin.php:613
+#: src/Admin.php:633
+msgid "An API of your tenant with \"include roles in ID token\" on. Empty: roles are read from the Management API."
+msgstr "Una API de tu tenant con «include roles in ID token» activado. Vacío: los perfiles se leen de la Management API."
+
+#: src/Admin.php:617
+msgid "Manual configuration"
+msgstr "Configuración manual"
+
+#: src/Admin.php:618
+msgid "Only if you cannot use \"Connect with Faable\": create a regular web client in your Faable Auth tenant and register this redirect URI:"
+msgstr "Solo si no puedes usar «Conectar con Faable»: crea un cliente web normal en tu tenant de Faable Auth y registra esta URI de redirección:"
+
+#: src/Admin.php:622
+msgid "e.g. https://acme.auth.faable.link (or your custom domain)."
+msgstr "p. ej., https://acme.auth.faable.link (o tu dominio personalizado)."
+
+#: src/Admin.php:627
+msgid "Set by FAABLE_AUTH_CLIENT_SECRET (environment or wp-config.php)."
+msgstr "Definido por FAABLE_AUTH_CLIENT_SECRET (entorno o wp-config.php)."
+
+#: src/Admin.php:629
+msgid "(stored, encrypted — leave empty to keep)"
+msgstr "(guardado y cifrado — déjalo vacío para conservarlo)"
+
+#: src/Admin.php:638
+msgid "Roles"
+msgstr "Perfiles"
+
+#: src/Admin.php:640
+msgid "Roles for this site only"
+msgstr "Perfiles solo para este sitio"
+
+#: src/Admin.php:641
+msgid "e.g. blog"
+msgstr "p. ej., blog"
+
+#. translators: 1: an example tenant role of this site, 2: the same role without prefix.
+#: src/Admin.php:646
+#, php-format
+msgid "This site maps its own tenant roles (%1$s, …). A user with %2$s, without the prefix, gets no access here."
+msgstr "Este sitio asigna sus propios perfiles del tenant (%1$s, …). Un usuario con %2$s, sin el prefijo, no tiene acceso aquí."
+
+#: src/Admin.php:648
+msgid "Empty: the roles are shared by every site of the tenant (an editor of the tenant is an editor on all of them)."
+msgstr "Vacío: todos los sitios del tenant comparten los perfiles (un editor del tenant es editor en todos ellos)."
+
+#: src/Admin.php:651
+msgid "Several WordPress sites on one tenant? Give each one a prefix, e.g. blog: it then maps blog:administrator, blog:editor… Changing it leaves out whoever only has the roles of the old setting."
+msgstr "¿Varios sitios de WordPress en un mismo tenant? Dale a cada uno un prefijo, p. ej., blog: entonces asigna blog:administrator, blog:editor… Si lo cambias, se queda sin acceso quien solo tenga los perfiles del ajuste anterior."
+
+#: src/Admin.php:653
+msgid "Set by FAABLE_AUTH_ROLE_PREFIX (environment or wp-config.php)."
+msgstr "Definido por FAABLE_AUTH_ROLE_PREFIX (entorno o wp-config.php)."
+
+#: src/Admin.php:658
+msgid "One \"Faable Auth role = WordPress role\" per line. A user whose roles map to nothing is refused. Roles are re-synced on every login."
+msgstr "Un «perfil de Faable Auth = perfil de WordPress» por línea. Se rechaza a cualquier usuario cuyos perfiles no se correspondan con ninguno. Los perfiles se vuelven a sincronizar en cada acceso."
+
+#: src/Admin.php:661
+msgid "Headless (REST API with machine-to-machine tokens)"
+msgstr "Headless (API REST con tokens máquina a máquina)"
+
+#: src/Admin.php:662
+msgid "Front-ends call the REST API with a Faable Auth client_credentials token instead of an Application Password."
+msgstr "Los front-ends llaman a la API REST con un token client_credentials de Faable Auth en lugar de una contraseña de aplicación."
+
+#: src/Admin.php:665
+msgid "Token audience"
+msgstr "Audiencia del token"
+
+#: src/Admin.php:665
+msgid "Identifier of the API the tokens are issued for. Empty: Bearer tokens are not accepted."
+msgstr "Identificador de la API para la que se emiten los tokens. Vacío: no se aceptan tokens Bearer."
+
+#: src/Admin.php:666
+msgid "Acts as user (login)"
+msgstr "Actúa como el usuario (nombre de usuario)"
+
+#: src/Admin.php:666
+msgid "Requests get this WordPress user's capabilities. Create a dedicated user with the least role that works."
+msgstr "Las peticiones obtienen las capacidades de este usuario de WordPress. Crea un usuario dedicado con el perfil mínimo que funcione."
+
+#: src/Admin.php:667
+msgid "Allowed client IDs"
+msgstr "ID de cliente permitidos"
+
+#: src/Admin.php:667
+msgid "Comma separated. Empty: any client of the tenant."
+msgstr "Separados por comas. Vacío: cualquier cliente del tenant."
+
+#: src/Admin.php:668
+msgid "Required scope (optional)"
+msgstr "Scope requerido (opcional)"
+
+#: src/Admin.php:669
+msgid "Local users with Application Passwords"
+msgstr "Usuarios locales con contraseñas de aplicación"
+
+#: src/Admin.php:669
+msgid "Comma-separated logins of local WordPress users (not Faable users) that keep calling the REST API with an Application Password, e.g. an existing front-end. They cannot log in to wp-admin. Empty: no Application Passwords at all."
+msgstr "Nombres de usuario, separados por comas, de usuarios locales de WordPress (no usuarios de Faable) que siguen llamando a la API REST con una contraseña de aplicación, p. ej., un front-end existente. No pueden acceder a wp-admin. Vacío: ninguna contraseña de aplicación."
+
+#: src/Admin.php:673
+msgid "Logout"
+msgstr "Cierre de sesión"
+
+#: src/Admin.php:675
+msgid "Also end the Faable session on logout."
+msgstr "Cerrar también la sesión de Faable al cerrar sesión."
+
+#: src/Admin.php:676
+msgid "Requires this URL in the client's logout URLs:"
+msgstr "Requiere esta URL en las URL de cierre de sesión del cliente:"
+
+#: src/Admin.php:677
+msgid "Back-channel logout: when a Faable session ends (signed out on another site of the tenant, revoked in the dashboard, password changed), Faable Auth tells this site and its WordPress sessions end too. The client's back-channel logout URL must be:"
+msgstr "Cierre de sesión back-channel: cuando termina una sesión de Faable (se cerró la sesión en otro sitio del tenant, se revocó en el panel o se cambió la contraseña), Faable Auth avisa a este sitio y sus sesiones de WordPress también terminan. La URL de cierre de sesión back-channel del cliente debe ser:"
+
+#: src/Admin.php:682
+msgid "Emergency access"
+msgstr "Acceso de emergencia"
+
+#: src/Admin.php:683
+msgid "If Faable Auth cannot be reached, nobody can log in. Two ways in:"
+msgstr "Si Faable Auth no está disponible, nadie puede acceder. Hay dos formas de entrar:"
+
+#: src/Admin.php:685
+msgid "Add this line to wp-config.php to bring back the password form (remove it afterwards):"
+msgstr "Añade esta línea a wp-config.php para recuperar el formulario de contraseña (elimínala después):"
+
+#: src/Admin.php:686
+msgid "Or run this WP-CLI command for a one-time login URL valid 10 minutes:"
+msgstr "O ejecuta este comando de WP-CLI para obtener una URL de acceso de un solo uso válida durante 10 minutos:"
+
+#. translators: %s: date
+#: src/Admin.php:692
+#, php-format
+msgid "Connected on %s."
+msgstr "Conectado el %s."
+
+#: src/Login.php:330
+msgid "Sign-in with Faable works. From now on only Faable sign-in is accepted: the native login is off. Keep the emergency access instructions at hand."
+msgstr "El acceso con Faable funciona. A partir de ahora solo se acepta el acceso con Faable: el acceso nativo está desactivado. Ten a mano las instrucciones de acceso de emergencia."
+
+#. translators: 1: user email, 2: WordPress role
+#: src/Login.php:338
+#, php-format
+msgid "Sign-in with Faable works, but %1$s is %2$s on this site, not an administrator. The native login stays on: test again with a Faable user that has the administrator role of this site."
+msgstr "El acceso con Faable funciona, pero %1$s tiene el perfil %2$s en este sitio, no el de administrador. El acceso nativo sigue activo: vuelve a probar con un usuario de Faable que tenga el perfil de administrador de este sitio."
+
+#: src/Login.php:340
+msgid "no role"
+msgstr "ningún perfil"
+
+#: src/Login.php:342
+#: src/LoginLink.php:112
+msgid "Log in"
+msgstr "Acceder"
+
+#: src/Login.php:343
+msgid "Faable Auth test sign-in"
+msgstr "Acceso de prueba de Faable Auth"
+
+#: src/Login.php:565
+msgid "This site signs in with Faable only."
+msgstr "En este sitio solo se accede con Faable."
+
+#: src/Login.php:616
+msgid "Emergency access is on (FAABLE_AUTH_BREAK_GLASS). Turn it off once Faable Auth is back."
+msgstr "El acceso de emergencia está activado (FAABLE_AUTH_BREAK_GLASS). Desactívalo en cuanto Faable Auth vuelva a estar disponible."
+
+#: src/Login.php:619
+#: src/Login.php:654
+msgid "Log in with Faable"
+msgstr "Acceder con Faable"
+
+#: src/Login.php:641
+msgid "You are now logged out."
+msgstr "Has cerrado la sesión."
+
+#: src/Login.php:645
+msgid "Log In"
+msgstr "Acceder"
+
+#: src/Login.php:651
+msgid "This site uses Faable to sign in."
+msgstr "Este sitio usa Faable para acceder."
+
+#: src/Login.php:654
+msgid "Use another account"
+msgstr "Usar otra cuenta"
+
+#: src/Login.php:681
+msgid "Your Faable account has no access to this site. Ask an administrator of the site to give your account a role in Faable Auth (administrator, editor, author, contributor or subscriber), then log in again."
+msgstr "Tu cuenta de Faable no tiene acceso a este sitio. Pide a un administrador del sitio que asigne a tu cuenta un perfil en Faable Auth (administrador, editor, autor, colaborador o suscriptor) y vuelve a acceder."
+
+#: src/Login.php:682
+msgid "The login was cancelled."
+msgstr "Se ha cancelado el acceso."
+
+#: src/Login.php:683
+msgid "The login took too long or was started in another browser. Please try again."
+msgstr "El acceso ha tardado demasiado o se inició en otro navegador. Inténtalo de nuevo."
+
+#: src/Login.php:684
+msgid "Your roles could not be read from Faable Auth, so access cannot be decided. Please try again in a moment."
+msgstr "No se han podido leer tus perfiles de Faable Auth, así que no se puede decidir el acceso. Inténtalo de nuevo dentro de un momento."
+
+#: src/Login.php:685
+msgid "Faable Auth cannot be reached right now. Please try again in a moment."
+msgstr "Faable Auth no está disponible en este momento. Inténtalo de nuevo dentro de un momento."
+
+#: src/Login.php:686
+msgid "Your Faable account has no email address, which this site needs to create your account."
+msgstr "Tu cuenta de Faable no tiene dirección de correo electrónico, y este sitio la necesita para crear tu cuenta."
+
+#: src/Login.php:687
+msgid "A user with your email already exists on this site, and your email is not verified in Faable. Verify it and log in again."
+msgstr "Ya existe en este sitio un usuario con tu correo electrónico, y tu correo electrónico no está verificado en Faable. Verifícalo y vuelve a acceder."
+
+#: src/Login.php:688
+msgid "Your account could not be created on this site."
+msgstr "No se ha podido crear tu cuenta en este sitio."
+
+#: src/Login.php:689
+msgid "The login with Faable failed. Please try again."
+msgstr "Ha fallado el acceso con Faable. Inténtalo de nuevo."
+
+#: src/LoginLink.php:96
+msgid "This login link is invalid, already used or expired. Links last 10 minutes and work once. Create a new one with: wp faable-auth login-link <user>"
+msgstr "Este enlace de acceso no es válido, ya se ha usado o ha caducado. Los enlaces duran 10 minutos y solo funcionan una vez. Crea uno nuevo con: wp faable-auth login-link <user>"
+
+#. translators: %s: user login
+#: src/LoginLink.php:105
+#, php-format
+msgid "Emergency login as %s."
+msgstr "Acceso de emergencia como %s."
+
+#: src/LoginLink.php:136
+msgid "Emergency login"
+msgstr "Acceso de emergencia"
+
+#. translators: 1: issuer in discovery, 2: configured domain
+#: src/Oidc.php:71
+#, php-format
+msgid "The tenant says its issuer is %1$s, but the plugin is configured with %2$s. Use the issuer as the domain."
+msgstr "El tenant indica que su emisor (issuer) es %1$s, pero el plugin está configurado con %2$s. Usa el emisor como dominio."
+
+#: src/Oidc.php:269
+msgid "The tenant does not publish its account id; roles cannot be read."
+msgstr "El tenant no publica su ID de cuenta; no se pueden leer los perfiles."
+
+#. translators: %d: HTTP status
+#: src/Oidc.php:370
+#, php-format
+msgid "Faable answered HTTP %d."
+msgstr "Faable ha respondido HTTP %d."
+
+#: src/Oidc.php:373
+msgid "Faable answered something that is not JSON."
+msgstr "Faable ha respondido algo que no es JSON."
+
+#: src/Rest.php:112
+msgid "Invalid Faable access token."
+msgstr "Token de acceso de Faable no válido."
+
+#: src/Rest.php:117
+msgid "Only machine-to-machine tokens are accepted here."
+msgstr "Aquí solo se aceptan tokens máquina a máquina."
+
+#: src/Rest.php:121
+msgid "This client is not allowed on this site."
+msgstr "Este cliente no está permitido en este sitio."
+
+#: src/Rest.php:127
+msgid "The token lacks the required scope."
+msgstr "Al token le falta el scope requerido."
+
+#: src/Rest.php:134
+msgid "No WordPress user is configured for machine-to-machine requests."
+msgstr "No hay ningún usuario de WordPress configurado para las peticiones máquina a máquina."
+
+#: src/UserEnumeration.php:65
+msgid "Sorry, you are not allowed to list users."
+msgstr "Lo siento, no tienes permisos para listar usuarios."
+
+#: src/UserSync.php:104
+msgid "The user has no email."
+msgstr "El usuario no tiene correo electrónico."
+
+#: src/UserSync.php:108
+msgid "Local service users are not synced to Faable Auth."
+msgstr "Los usuarios de servicio locales no se sincronizan con Faable Auth."
+
+#: src/UserSync.php:132
+msgid "Faable Auth did not create the user."
+msgstr "Faable Auth no ha creado el usuario."
+
+#: src/UserSync.php:284
+msgid "Faable Auth did not create the role."
+msgstr "Faable Auth no ha creado el perfil."

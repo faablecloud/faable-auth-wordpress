@@ -1,0 +1,620 @@
+# Catalan translation for Faable Auth.
+# Copyright (C) 2026 Faable
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Faable Auth 1.4.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/faable-auth\n"
+"Last-Translator: Faable <hello@faable.com>\n"
+"Language-Team: Faable\n"
+"Language: ca\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-29T16:17:03+00:00\n"
+"PO-Revision-Date: 2026-11-29 17:00+0000\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: faable-auth\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. Plugin Name of the plugin
+#: faable-auth.php
+#: src/Admin.php:79
+#: src/Admin.php:150
+#: src/Admin.php:175
+#: src/Admin.php:538
+msgid "Faable Auth"
+msgstr "Faable Auth"
+
+#. Plugin URI of the plugin
+#: faable-auth.php
+msgid "https://github.com/faablecloud/faable-auth-wordpress"
+msgstr "https://github.com/faablecloud/faable-auth-wordpress"
+
+#. Description of the plugin
+#: faable-auth.php
+msgid "Sign in to WordPress with Faable Auth (OpenID Connect). Replaces the password login, syncs roles on every login and accepts Faable machine-to-machine tokens on the REST API."
+msgstr "Inicieu la sessió al WordPress amb Faable Auth (OpenID Connect). Substitueix l'inici de sessió amb contrasenya, sincronitza els rols a cada inici de sessió i accepta testimonis de màquina a màquina de Faable a l'API REST."
+
+#. Author of the plugin
+#: faable-auth.php
+msgid "Faable"
+msgstr "Faable"
+
+#. Author URI of the plugin
+#: faable-auth.php
+msgid "https://faable.com"
+msgstr "https://faable.com"
+
+#: src/Admin.php:79
+#: src/Admin.php:129
+msgid "Sign-in"
+msgstr "Inici de sessió"
+
+#: src/Admin.php:83
+msgid "Managed by Faable Auth"
+msgstr "Gestionat per Faable Auth"
+
+#: src/Admin.php:84
+msgid "This user signs in with Faable. Email and password are managed in Faable Auth. The role is synced from the tenant on every login, and a role changed here is changed there too."
+msgstr "Aquest usuari inicia la sessió amb Faable. El correu electrònic i la contrasenya es gestionen a Faable Auth. El rol se sincronitza des del tenant a cada inici de sessió, i un rol canviat aquí també es canvia allà."
+
+#: src/Admin.php:86
+msgid "Open in the Faable dashboard"
+msgstr "Obre al tauler de Faable"
+
+#: src/Admin.php:89
+msgid "Local service user"
+msgstr "Usuari de servei local"
+
+#: src/Admin.php:90
+msgid "Not a Faable Auth user: it cannot log in to wp-admin, but it can call the REST API with an Application Password (listed in Settings → Faable Auth)."
+msgstr "No és un usuari de Faable Auth: no pot entrar al wp-admin, però pot cridar l'API REST amb una contrasenya d'aplicació (indicat a Paràmetres → Faable Auth)."
+
+#: src/Admin.php:92
+msgid "Not linked to Faable Auth yet."
+msgstr "Encara no està vinculat a Faable Auth."
+
+#: src/Admin.php:93
+msgid "Linked on this person's first Faable sign-in with the same, verified email; until then this account cannot log in."
+msgstr "Es vincularà el primer cop que aquesta persona iniciï la sessió a Faable amb el mateix correu electrònic, verificat; fins aleshores aquest compte no pot entrar."
+
+#. translators: %s: the error Faable Auth answered
+#: src/Admin.php:98
+#, php-format
+msgid "Could not sync this user to Faable Auth: %s"
+msgstr "No s'ha pogut sincronitzar aquest usuari amb Faable Auth: %s"
+
+#: src/Admin.php:102
+msgid "Sync to Faable Auth"
+msgstr "Sincronitza amb Faable Auth"
+
+#: src/Admin.php:103
+msgid "Creates this user in the Faable Auth tenant (or links the one with the same email) with its WordPress password and role."
+msgstr "Crea aquest usuari al tenant de Faable Auth (o vincula el que té el mateix correu electrònic) amb la seva contrasenya i el seu rol del WordPress."
+
+#: src/Admin.php:115
+#: src/Admin.php:256
+#: src/Admin.php:439
+msgid "You are not allowed to do this."
+msgstr "No teniu permís per a fer això."
+
+#: src/Admin.php:151
+msgid "Service (Application Password)"
+msgstr "Servei (contrasenya d'aplicació)"
+
+#: src/Admin.php:152
+msgid "Not linked"
+msgstr "No vinculat"
+
+#: src/Admin.php:155
+msgid "sync failed"
+msgstr "ha fallat la sincronització"
+
+#: src/Admin.php:166
+#: src/Admin.php:548
+msgid "Documentation"
+msgstr "Documentació"
+
+#: src/Admin.php:184
+msgid "Settings"
+msgstr "Paràmetres"
+
+#: src/Admin.php:274
+msgid "The connection expired or was started by someone else. Press \"Connect with Faable\" again."
+msgstr "La connexió ha caducat o l'ha iniciat una altra persona. Torneu a prémer «Connecta amb Faable»."
+
+#: src/Admin.php:277
+msgid "The connection was cancelled in Faable."
+msgstr "La connexió s'ha cancel·lat a Faable."
+
+#. translators: %s: error from Faable
+#: src/Admin.php:299
+#, php-format
+msgid "Faable refused the connection: %s"
+msgstr "Faable ha rebutjat la connexió: %s"
+
+#: src/Admin.php:305
+msgid "Faable answered without the client credentials."
+msgstr "Faable ha respost sense les credencials del client."
+
+#: src/Admin.php:326
+msgid "Connected. Test the sign-in with Faable below: the native login stays on until a test sign-in as an administrator works."
+msgstr "Connectat. Proveu l'inici de sessió amb Faable a continuació: l'inici de sessió natiu continua actiu fins que funcioni una prova d'inici de sessió com a administrador."
+
+#: src/Admin.php:363
+msgid "The domain must be an https URL, e.g. https://acme.auth.faable.link"
+msgstr "El domini ha de ser un URL https, p. ex. https://acme.auth.faable.link"
+
+#: src/Admin.php:377
+msgid "The role prefix must be lowercase letters, digits and hyphens (up to 40), e.g. blog"
+msgstr "El prefix de rol ha de contenir lletres minúscules, xifres i guionets (fins a 40), p. ex. blog"
+
+#: src/Admin.php:393
+msgid "Settings saved."
+msgstr "S'han desat els paràmetres."
+
+#: src/Admin.php:405
+msgid "Connect the site first."
+msgstr "Primer connecteu el lloc."
+
+#: src/Admin.php:429
+msgid "Disconnected. The native WordPress login is back until you connect again."
+msgstr "Desconnectat. Torna a estar actiu l'inici de sessió natiu del WordPress fins que torneu a connectar."
+
+#: src/Admin.php:450
+msgid "This site is managed by Faable: its Faable Auth connection cannot be changed here."
+msgstr "Aquest lloc el gestiona Faable: la seva connexió amb Faable Auth no es pot canviar aquí."
+
+#: src/Admin.php:482
+msgid "Faable Auth is installed."
+msgstr "Faable Auth està instal·lat."
+
+#: src/Admin.php:482
+msgid "Connect it to your Faable Auth tenant in a few clicks: sign in to Faable, pick the project and the tenant."
+msgstr "Connecteu-lo al vostre tenant de Faable Auth amb uns quants clics: inicieu la sessió a Faable i trieu el projecte i el tenant."
+
+#: src/Admin.php:482
+msgid "Configure"
+msgstr "Configura"
+
+#: src/Admin.php:485
+msgid "Faable Auth is connected, but the native login is still on until you test the sign-in with Faable."
+msgstr "Faable Auth està connectat, però l'inici de sessió natiu continua actiu fins que no proveu l'inici de sessió amb Faable."
+
+#: src/Admin.php:485
+msgid "Test sign-in"
+msgstr "Prova l'inici de sessió"
+
+#: src/Admin.php:488
+msgid "Faable Auth is managed by Faable on this site, but its configuration is incomplete: the native login is active. Contact Faable support."
+msgstr "En aquest lloc Faable Auth el gestiona Faable, però la seva configuració és incompleta: l'inici de sessió natiu està actiu. Contacteu amb el suport de Faable."
+
+#: src/Admin.php:491
+msgid "Faable Auth: the stored client secret cannot be decrypted (the site salts changed). The native login is active again; reconnect in Settings → Faable Auth."
+msgstr "Faable Auth: no es pot desxifrar el secret del client desat (han canviat les sals del lloc). L'inici de sessió natiu torna a estar actiu; torneu a connectar a Paràmetres → Faable Auth."
+
+#: src/Admin.php:494
+msgid "Faable Auth emergency access is ON: password logins are accepted. Remove FAABLE_AUTH_BREAK_GLASS once Faable Auth is reachable."
+msgstr "L'accés d'emergència de Faable Auth està ACTIVAT: s'accepten inicis de sessió amb contrasenya. Elimineu FAABLE_AUTH_BREAK_GLASS tan bon punt Faable Auth torni a estar accessible."
+
+#. translators: %s: env var / constant name
+#: src/Admin.php:518
+#, php-format
+msgid "Set by %s (environment or wp-config.php)."
+msgstr "Definit per %s (entorn o wp-config.php)."
+
+#: src/Admin.php:541
+msgid "Managed by Faable"
+msgstr "Gestionat per Faable"
+
+#: src/Admin.php:541
+msgid "this site signs in with Faable Auth."
+msgstr "aquest lloc inicia la sessió amb Faable Auth."
+
+#: src/Admin.php:542
+msgid "Faable created this site's client in your project's Faable Auth tenant and keeps it connected while the site is hosted on Faable. Who can sign in, and with which role, is managed in Faable Auth (roles of the tenant)."
+msgstr "Faable ha creat el client d'aquest lloc al tenant de Faable Auth del vostre projecte i el manté connectat mentre el lloc estigui allotjat a Faable. Qui pot iniciar la sessió, i amb quin rol, es gestiona a Faable Auth (rols del tenant)."
+
+#: src/Admin.php:547
+msgid "Manage users and roles in Faable"
+msgstr "Gestiona els usuaris i els rols a Faable"
+
+#: src/Admin.php:550
+msgid "Opens your Faable Auth tenant in the Faable dashboard: invite users, give them a role (administrator, editor, author…) and see who signed in."
+msgstr "Obre el vostre tenant de Faable Auth al tauler de Faable: convideu usuaris, assigneu-los un rol (administrator, editor, author…) i vegeu qui ha iniciat la sessió."
+
+#: src/Admin.php:553
+msgid "Connection"
+msgstr "Connexió"
+
+#. translators: 1: tenant domain, 2: client id
+#: src/Admin.php:558
+#, php-format
+msgid "Signing in through %1$s (client %2$s)."
+msgstr "S'inicia la sessió a través de %1$s (client %2$s)."
+
+#: src/Admin.php:562
+msgid "Not connected: the native WordPress login is active. Connect with Faable, test the sign-in, and from then on only Faable sign-in is accepted."
+msgstr "No connectat: l'inici de sessió natiu del WordPress està actiu. Connecteu amb Faable, proveu l'inici de sessió i, a partir d'aleshores, només s'accepta l'inici de sessió amb Faable."
+
+#: src/Admin.php:567
+msgid "native WordPress login"
+msgstr "inici de sessió natiu del WordPress"
+
+#: src/Admin.php:568
+msgid "Faable only"
+msgstr "Només Faable"
+
+#: src/Admin.php:569
+msgid "Faable and passwords (emergency access ON)"
+msgstr "Faable i contrasenyes (accés d'emergència ACTIVAT)"
+
+#: src/Admin.php:569
+msgid "Faable and passwords, until a test sign-in works"
+msgstr "Faable i contrasenyes, fins que funcioni una prova d'inici de sessió"
+
+#. translators: %s: login mode
+#: src/Admin.php:572
+#, php-format
+msgid "Login mode: %s."
+msgstr "Mode d'inici de sessió: %s."
+
+#: src/Admin.php:577
+msgid "Test the sign-in with Faable"
+msgstr "Proveu l'inici de sessió amb Faable"
+
+#: src/Admin.php:578
+msgid "The native login stays on until you sign in with Faable as an administrator of this site: then only Faable sign-in is accepted. If the test fails, nothing changes and you can still log in with your password."
+msgstr "L'inici de sessió natiu continua actiu fins que no inicieu la sessió amb Faable com a administrador d'aquest lloc: a partir d'aleshores només s'accepta l'inici de sessió amb Faable. Si la prova falla, no canvia res i encara podeu entrar amb la vostra contrasenya."
+
+#: src/Admin.php:582
+msgid "Test sign-in with Faable"
+msgstr "Prova l'inici de sessió amb Faable"
+
+#: src/Admin.php:590
+msgid "Reconnect with Faable"
+msgstr "Torna a connectar amb Faable"
+
+#: src/Admin.php:590
+msgid "Connect with Faable"
+msgstr "Connecta amb Faable"
+
+#: src/Admin.php:596
+msgid "Disconnect"
+msgstr "Desconnecta"
+
+#: src/Admin.php:606
+msgid "Client"
+msgstr "Client"
+
+#: src/Admin.php:608
+#: src/Admin.php:622
+msgid "Tenant domain"
+msgstr "Domini del tenant"
+
+#: src/Admin.php:609
+#: src/Admin.php:623
+msgid "Client ID"
+msgstr "ID del client"
+
+#: src/Admin.php:610
+#: src/Admin.php:625
+msgid "Client secret"
+msgstr "Secret del client"
+
+#: src/Admin.php:610
+msgid "Set by Faable."
+msgstr "Definit per Faable."
+
+#: src/Admin.php:611
+msgid "Redirect URI"
+msgstr "URI de redirecció"
+
+#: src/Admin.php:613
+#: src/Admin.php:633
+msgid "API audience (optional)"
+msgstr "Audiència de l'API (opcional)"
+
+#: src/Admin.php:613
+#: src/Admin.php:633
+msgid "An API of your tenant with \"include roles in ID token\" on. Empty: roles are read from the Management API."
+msgstr "Una API del vostre tenant amb l'opció «include roles in ID token» activada. Si és buit, els rols es llegeixen de la Management API."
+
+#: src/Admin.php:617
+msgid "Manual configuration"
+msgstr "Configuració manual"
+
+#: src/Admin.php:618
+msgid "Only if you cannot use \"Connect with Faable\": create a regular web client in your Faable Auth tenant and register this redirect URI:"
+msgstr "Només si no podeu fer servir «Connecta amb Faable»: creeu un client web normal al vostre tenant de Faable Auth i registreu-hi aquest URI de redirecció:"
+
+#: src/Admin.php:622
+msgid "e.g. https://acme.auth.faable.link (or your custom domain)."
+msgstr "p. ex. https://acme.auth.faable.link (o el vostre domini personalitzat)."
+
+#: src/Admin.php:627
+msgid "Set by FAABLE_AUTH_CLIENT_SECRET (environment or wp-config.php)."
+msgstr "Definit per FAABLE_AUTH_CLIENT_SECRET (entorn o wp-config.php)."
+
+#: src/Admin.php:629
+msgid "(stored, encrypted — leave empty to keep)"
+msgstr "(desat i xifrat; deixeu-ho buit per a conservar-lo)"
+
+#: src/Admin.php:638
+msgid "Roles"
+msgstr "Rols"
+
+#: src/Admin.php:640
+msgid "Roles for this site only"
+msgstr "Rols només per a aquest lloc"
+
+#: src/Admin.php:641
+msgid "e.g. blog"
+msgstr "p. ex. blog"
+
+#. translators: 1: an example tenant role of this site, 2: the same role without prefix.
+#: src/Admin.php:646
+#, php-format
+msgid "This site maps its own tenant roles (%1$s, …). A user with %2$s, without the prefix, gets no access here."
+msgstr "Aquest lloc assigna els seus propis rols del tenant (%1$s, …). Un usuari amb %2$s, sense el prefix, no hi té accés."
+
+#: src/Admin.php:648
+msgid "Empty: the roles are shared by every site of the tenant (an editor of the tenant is an editor on all of them)."
+msgstr "Si és buit, els rols són compartits per tots els llocs del tenant (un editor del tenant és editor a tots)."
+
+#: src/Admin.php:651
+msgid "Several WordPress sites on one tenant? Give each one a prefix, e.g. blog: it then maps blog:administrator, blog:editor… Changing it leaves out whoever only has the roles of the old setting."
+msgstr "Teniu diversos llocs WordPress en un mateix tenant? Doneu un prefix a cadascun, p. ex. blog: llavors assigna blog:administrator, blog:editor… Si el canvieu, es queda fora qui només tingui els rols del paràmetre anterior."
+
+#: src/Admin.php:653
+msgid "Set by FAABLE_AUTH_ROLE_PREFIX (environment or wp-config.php)."
+msgstr "Definit per FAABLE_AUTH_ROLE_PREFIX (entorn o wp-config.php)."
+
+#: src/Admin.php:658
+msgid "One \"Faable Auth role = WordPress role\" per line. A user whose roles map to nothing is refused. Roles are re-synced on every login."
+msgstr "Un «rol de Faable Auth = rol del WordPress» per línia. Es rebutja l'usuari els rols del qual no corresponen a res. Els rols es tornen a sincronitzar a cada inici de sessió."
+
+#: src/Admin.php:661
+msgid "Headless (REST API with machine-to-machine tokens)"
+msgstr "Headless (API REST amb testimonis de màquina a màquina)"
+
+#: src/Admin.php:662
+msgid "Front-ends call the REST API with a Faable Auth client_credentials token instead of an Application Password."
+msgstr "Els frontals criden l'API REST amb un testimoni client_credentials de Faable Auth en lloc d'una contrasenya d'aplicació."
+
+#: src/Admin.php:665
+msgid "Token audience"
+msgstr "Audiència del testimoni"
+
+#: src/Admin.php:665
+msgid "Identifier of the API the tokens are issued for. Empty: Bearer tokens are not accepted."
+msgstr "Identificador de l'API per a la qual s'emeten els testimonis. Si és buit, no s'accepten testimonis Bearer."
+
+#: src/Admin.php:666
+msgid "Acts as user (login)"
+msgstr "Actua com a usuari (nom d'usuari)"
+
+#: src/Admin.php:666
+msgid "Requests get this WordPress user's capabilities. Create a dedicated user with the least role that works."
+msgstr "Les peticions obtenen les capacitats d'aquest usuari del WordPress. Creeu un usuari dedicat amb el rol mínim que funcioni."
+
+#: src/Admin.php:667
+msgid "Allowed client IDs"
+msgstr "ID de client permesos"
+
+#: src/Admin.php:667
+msgid "Comma separated. Empty: any client of the tenant."
+msgstr "Separats per comes. Si és buit, qualsevol client del tenant."
+
+#: src/Admin.php:668
+msgid "Required scope (optional)"
+msgstr "Àmbit requerit (opcional)"
+
+#: src/Admin.php:669
+msgid "Local users with Application Passwords"
+msgstr "Usuaris locals amb contrasenyes d'aplicació"
+
+#: src/Admin.php:669
+msgid "Comma-separated logins of local WordPress users (not Faable users) that keep calling the REST API with an Application Password, e.g. an existing front-end. They cannot log in to wp-admin. Empty: no Application Passwords at all."
+msgstr "Noms d'usuari, separats per comes, d'usuaris locals del WordPress (no d'usuaris de Faable) que continuen cridant l'API REST amb una contrasenya d'aplicació, p. ex. un frontal existent. No poden entrar al wp-admin. Si és buit, no s'accepta cap contrasenya d'aplicació."
+
+#: src/Admin.php:673
+msgid "Logout"
+msgstr "Tancament de sessió"
+
+#: src/Admin.php:675
+msgid "Also end the Faable session on logout."
+msgstr "En sortir, tanca també la sessió de Faable."
+
+#: src/Admin.php:676
+msgid "Requires this URL in the client's logout URLs:"
+msgstr "Cal aquest URL entre els URL de tancament de sessió del client:"
+
+#: src/Admin.php:677
+msgid "Back-channel logout: when a Faable session ends (signed out on another site of the tenant, revoked in the dashboard, password changed), Faable Auth tells this site and its WordPress sessions end too. The client's back-channel logout URL must be:"
+msgstr "Tancament de sessió pel canal posterior (back-channel): quan una sessió de Faable acaba (s'ha sortit en un altre lloc del tenant, s'ha revocat al tauler, s'ha canviat la contrasenya), Faable Auth ho comunica a aquest lloc i les seves sessions del WordPress també s'acaben. L'URL de tancament de sessió pel canal posterior del client ha de ser:"
+
+#: src/Admin.php:682
+msgid "Emergency access"
+msgstr "Accés d'emergència"
+
+#: src/Admin.php:683
+msgid "If Faable Auth cannot be reached, nobody can log in. Two ways in:"
+msgstr "Si no es pot accedir a Faable Auth, ningú no pot entrar. Hi ha dues maneres d'entrar:"
+
+#: src/Admin.php:685
+msgid "Add this line to wp-config.php to bring back the password form (remove it afterwards):"
+msgstr "Afegiu aquesta línia al wp-config.php per a recuperar el formulari de contrasenya (elimineu-la després):"
+
+#: src/Admin.php:686
+msgid "Or run this WP-CLI command for a one-time login URL valid 10 minutes:"
+msgstr "O executeu aquesta ordre de WP-CLI per a obtenir un URL d'inici de sessió d'un sol ús vàlid durant 10 minuts:"
+
+#. translators: %s: date
+#: src/Admin.php:692
+#, php-format
+msgid "Connected on %s."
+msgstr "Connectat el %s."
+
+#: src/Login.php:330
+msgid "Sign-in with Faable works. From now on only Faable sign-in is accepted: the native login is off. Keep the emergency access instructions at hand."
+msgstr "L'inici de sessió amb Faable funciona. A partir d'ara només s'accepta l'inici de sessió amb Faable: l'inici de sessió natiu està desactivat. Tingueu a mà les instruccions de l'accés d'emergència."
+
+#. translators: 1: user email, 2: WordPress role
+#: src/Login.php:338
+#, php-format
+msgid "Sign-in with Faable works, but %1$s is %2$s on this site, not an administrator. The native login stays on: test again with a Faable user that has the administrator role of this site."
+msgstr "L'inici de sessió amb Faable funciona, però %1$s té el rol %2$s en aquest lloc, no és administrador. L'inici de sessió natiu continua actiu: torneu a provar-ho amb un usuari de Faable que tingui el rol d'administrador d'aquest lloc."
+
+#: src/Login.php:340
+msgid "no role"
+msgstr "cap rol"
+
+#: src/Login.php:342
+#: src/LoginLink.php:112
+msgid "Log in"
+msgstr "Entra"
+
+#: src/Login.php:343
+msgid "Faable Auth test sign-in"
+msgstr "Prova d'inici de sessió de Faable Auth"
+
+#: src/Login.php:565
+msgid "This site signs in with Faable only."
+msgstr "En aquest lloc només s'inicia la sessió amb Faable."
+
+#: src/Login.php:616
+msgid "Emergency access is on (FAABLE_AUTH_BREAK_GLASS). Turn it off once Faable Auth is back."
+msgstr "L'accés d'emergència està activat (FAABLE_AUTH_BREAK_GLASS). Desactiveu-lo tan bon punt Faable Auth torni a funcionar."
+
+#: src/Login.php:619
+#: src/Login.php:654
+msgid "Log in with Faable"
+msgstr "Entra amb Faable"
+
+#: src/Login.php:641
+msgid "You are now logged out."
+msgstr "Heu sortit."
+
+#: src/Login.php:645
+msgid "Log In"
+msgstr "Entra"
+
+#: src/Login.php:651
+msgid "This site uses Faable to sign in."
+msgstr "Aquest lloc utilitza Faable per a iniciar la sessió."
+
+#: src/Login.php:654
+msgid "Use another account"
+msgstr "Utilitza un altre compte"
+
+#: src/Login.php:681
+msgid "Your Faable account has no access to this site. Ask an administrator of the site to give your account a role in Faable Auth (administrator, editor, author, contributor or subscriber), then log in again."
+msgstr "El vostre compte de Faable no té accés a aquest lloc. Demaneu a un administrador del lloc que assigni al vostre compte un rol a Faable Auth (administrator, editor, author, contributor o subscriber) i després torneu a entrar."
+
+#: src/Login.php:682
+msgid "The login was cancelled."
+msgstr "S'ha cancel·lat l'inici de sessió."
+
+#: src/Login.php:683
+msgid "The login took too long or was started in another browser. Please try again."
+msgstr "L'inici de sessió ha trigat massa o s'ha iniciat en un altre navegador. Torneu-ho a provar."
+
+#: src/Login.php:684
+msgid "Your roles could not be read from Faable Auth, so access cannot be decided. Please try again in a moment."
+msgstr "No s'han pogut llegir els vostres rols de Faable Auth, de manera que no es pot decidir l'accés. Torneu-ho a provar d'aquí a un moment."
+
+#: src/Login.php:685
+msgid "Faable Auth cannot be reached right now. Please try again in a moment."
+msgstr "Ara mateix no es pot accedir a Faable Auth. Torneu-ho a provar d'aquí a un moment."
+
+#: src/Login.php:686
+msgid "Your Faable account has no email address, which this site needs to create your account."
+msgstr "El vostre compte de Faable no té cap adreça de correu electrònic, i aquest lloc la necessita per a crear-vos el compte."
+
+#: src/Login.php:687
+msgid "A user with your email already exists on this site, and your email is not verified in Faable. Verify it and log in again."
+msgstr "Ja existeix un usuari amb el vostre correu electrònic en aquest lloc, i el vostre correu electrònic no està verificat a Faable. Verifiqueu-lo i torneu a entrar."
+
+#: src/Login.php:688
+msgid "Your account could not be created on this site."
+msgstr "No s'ha pogut crear el vostre compte en aquest lloc."
+
+#: src/Login.php:689
+msgid "The login with Faable failed. Please try again."
+msgstr "Ha fallat l'inici de sessió amb Faable. Torneu-ho a provar."
+
+#: src/LoginLink.php:96
+msgid "This login link is invalid, already used or expired. Links last 10 minutes and work once. Create a new one with: wp faable-auth login-link <user>"
+msgstr "Aquest enllaç d'inici de sessió no és vàlid, ja s'ha utilitzat o ha caducat. Els enllaços duren 10 minuts i només funcionen una vegada. Creeu-ne un de nou amb: wp faable-auth login-link <user>"
+
+#. translators: %s: user login
+#: src/LoginLink.php:105
+#, php-format
+msgid "Emergency login as %s."
+msgstr "Inici de sessió d'emergència com a %s."
+
+#: src/LoginLink.php:136
+msgid "Emergency login"
+msgstr "Inici de sessió d'emergència"
+
+#. translators: 1: issuer in discovery, 2: configured domain
+#: src/Oidc.php:71
+#, php-format
+msgid "The tenant says its issuer is %1$s, but the plugin is configured with %2$s. Use the issuer as the domain."
+msgstr "El tenant indica que el seu emissor és %1$s, però l'extensió està configurada amb %2$s. Utilitzeu l'emissor com a domini."
+
+#: src/Oidc.php:269
+msgid "The tenant does not publish its account id; roles cannot be read."
+msgstr "El tenant no publica el seu ID de compte; no es poden llegir els rols."
+
+#. translators: %d: HTTP status
+#: src/Oidc.php:370
+#, php-format
+msgid "Faable answered HTTP %d."
+msgstr "Faable ha respost amb HTTP %d."
+
+#: src/Oidc.php:373
+msgid "Faable answered something that is not JSON."
+msgstr "Faable ha respost amb una cosa que no és JSON."
+
+#: src/Rest.php:112
+msgid "Invalid Faable access token."
+msgstr "El testimoni d'accés de Faable no és vàlid."
+
+#: src/Rest.php:117
+msgid "Only machine-to-machine tokens are accepted here."
+msgstr "Aquí només s'accepten testimonis de màquina a màquina."
+
+#: src/Rest.php:121
+msgid "This client is not allowed on this site."
+msgstr "Aquest client no està permès en aquest lloc."
+
+#: src/Rest.php:127
+msgid "The token lacks the required scope."
+msgstr "Al testimoni li falta l'àmbit requerit."
+
+#: src/Rest.php:134
+msgid "No WordPress user is configured for machine-to-machine requests."
+msgstr "No hi ha cap usuari del WordPress configurat per a les peticions de màquina a màquina."
+
+#: src/UserEnumeration.php:65
+msgid "Sorry, you are not allowed to list users."
+msgstr "No teniu permís per a llistar els usuaris."
+
+#: src/UserSync.php:104
+msgid "The user has no email."
+msgstr "L'usuari no té correu electrònic."
+
+#: src/UserSync.php:108
+msgid "Local service users are not synced to Faable Auth."
+msgstr "Els usuaris de servei locals no se sincronitzen amb Faable Auth."
+
+#: src/UserSync.php:132
+msgid "Faable Auth did not create the user."
+msgstr "Faable Auth no ha creat l'usuari."
+
+#: src/UserSync.php:284
+msgid "Faable Auth did not create the role."
+msgstr "Faable Auth no ha creat el rol."

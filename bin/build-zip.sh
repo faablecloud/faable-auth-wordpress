@@ -12,6 +12,9 @@ mkdir -p "$TMP/faable-auth" "$OUT"
 cp "$ROOT/faable-auth.php" "$ROOT/uninstall.php" "$ROOT/readme.txt" "$TMP/faable-auth/"
 cp -R "$ROOT/src" "$TMP/faable-auth/src"
 cp -R "$ROOT/assets" "$TMP/faable-auth/assets"
+# The shipped translations: compiled .mo and .l10n.php (WordPress 6.5+), the
+# .po sources and the .pot.
+cp -R "$ROOT/languages" "$TMP/faable-auth/languages"
 
 if [ "${1:-}" = "--wporg" ]; then
   rm "$TMP/faable-auth/src/Updater.php"

@@ -11,6 +11,7 @@
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       faable-auth
+ * Domain Path:       /languages
  *
  * @package FaableAuth
  */
@@ -36,6 +37,26 @@ unset( $faable_auth_class );
 
 // Nothing here needs an activation hook: the plugin also works when a host
 // loads it as a must-use plugin, where activation never runs.
+// Translations: a wordpress.org language pack wins (WP_LANG_DIR/plugins);
+// otherwise the ones shipped in languages/. In wp-content/plugins WordPress
+// finds those by itself (Domain Path); this is for Faable hosting, where the
+// plugin runs from outside it (a must-use loader) and nothing would look in
+// languages/. The e2e covers the first case only.
+add_action(
+	'init',
+	static function () {
+		if ( is_textdomain_loaded( 'faable-auth' ) ) {
+			return;
+		}
+		$locale = determine_locale();
+		if ( load_textdomain( 'faable-auth', WP_LANG_DIR . '/plugins/faable-auth-' . $locale . '.mo', $locale ) ) {
+			return;
+		}
+		load_textdomain( 'faable-auth', __DIR__ . '/languages/faable-auth-' . $locale . '.mo', $locale );
+	},
+	1
+);
+
 add_action(
 	'plugins_loaded',
 	static function () {
