@@ -678,7 +678,11 @@ final class Login {
 	 */
 	public static function messages(): array {
 		return array(
-			'no_role'     => __( 'Your Faable account has no access to this site. Ask an administrator of the site to give your account a role in Faable Auth (administrator, editor, author, contributor or subscriber), then log in again.', 'faable-auth' ),
+			'no_role'     => sprintf(
+				/* translators: %s: the Faable Auth role names that give access to this site, as they must be assigned (e.g. "blog:administrator, blog:editor"); never translated. */
+				__( 'Your Faable account has no access to this site. Ask an administrator of the site to give your account one of these roles in Faable Auth: %s. Then log in again.', 'faable-auth' ),
+				implode( ', ', array_unique( array_keys( Config::role_map() ) ) )
+			),
 			'cancelled'   => __( 'The login was cancelled.', 'faable-auth' ),
 			'state'       => __( 'The login took too long or was started in another browser. Please try again.', 'faable-auth' ),
 			'roles'       => __( 'Your roles could not be read from Faable Auth, so access cannot be decided. Please try again in a moment.', 'faable-auth' ),

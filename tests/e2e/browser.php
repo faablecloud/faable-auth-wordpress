@@ -357,6 +357,7 @@ sleep( 3 ); // opcache: Apache sees the new wp-config.php after revalidate_freq.
 idp( '/test/set-roles?u=alice&r=editor' );
 $hops = faable_login( new Browser(), 'alice' );
 check( 'prefixed site: a tenant editor without the prefix is refused', 403 === end( $hops )['status'], (string) end( $hops )['status'] );
+check( '... and told which roles give access here (the prefixed ones)', str_contains( end( $hops )['body'], 'blog:administrator' ) && str_contains( end( $hops )['body'], 'blog:editor' ) );
 idp( '/test/set-roles?u=alice&r=' . rawurlencode( 'shop:administrator' ) );
 $hops = faable_login( new Browser(), 'alice' );
 check( '... and so is an administrator of another site of the tenant', 403 === end( $hops )['status'] );

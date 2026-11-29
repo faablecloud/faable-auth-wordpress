@@ -116,6 +116,7 @@ Removing the plugin brings back the normal WordPress login. Users created by the
 * Test before switching: a new connection keeps the native login next to the Faable button until a test sign-in as an administrator works (Settings → Faable Auth → Test sign-in with Faable). Sites connected before keep working as they are.
 * A Configure notice after installing, until the site is connected.
 * Translations: Catalan, Dutch, French, German, Italian, Portuguese (Brazil and Portugal) and Spanish.
+* A user without access is told which Faable Auth roles give access to this site (with a role prefix, the prefixed ones).
 
 = 1.3.0 =
 * Back-channel logout: when a Faable session ends (sign-out on another site, revoked sessions, password change), the WordPress sessions it started end too. Action: `faable_auth_backchannel_logout`.
