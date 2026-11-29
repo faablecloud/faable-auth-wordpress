@@ -93,6 +93,9 @@ check( 'native login form while not configured', 200 === $r['status'] && str_con
 $r = $admin->post( WP . '/wp-login.php', array( 'log' => 'admin', 'pwd' => 'admin-pw', 'testcookie' => '1', 'redirect_to' => WP . '/wp-admin/' ) );
 check( 'admin logs in with password', 302 === $r['status'] && str_contains( $r['location'], '/wp-admin' ), $r['status'] . ' ' . $r['location'] );
 
+$r = $admin->get( WP . '/wp-admin/index.php' );
+check( 'not connected: the dashboard shows a Configure notice', str_contains( $r['body'], 'faable-auth-configure' ) && str_contains( $r['body'], 'options-general.php?page=faable-auth' ) );
+
 echo "Settings page and Connect with Faable\n";
 $r = $admin->get( WP . '/wp-admin/options-general.php?page=faable-auth' );
 check( 'settings page renders', 200 === $r['status'] && str_contains( $r['body'], 'Connect with Faable' ) && str_contains( $r['body'], 'wp-login.php?faable-auth=callback' ) );
@@ -112,6 +115,39 @@ check( 'secret stored encrypted', str_contains( $opt, '"client_secret_enc":"fa1:
 $replay = $admin->get( $hops[1]['url'] ?? WP );
 $replay = $admin->get( WP . '/wp-admin/options-general.php?page=faable-auth' );
 check( 'replayed handoff return is refused', str_contains( $replay['body'], 'expired or was started by someone else' ) );
+
+echo "Test sign-in before only Faable is accepted\n";
+$r = ( new Browser() )->get( WP . '/wp-login.php' );
+check( 'just connected: both logins (native form and Faable button)', str_contains( $r['body'], 'Log in with Faable' ) && str_contains( $r['body'], 'name="pwd"' ) );
+$r = $admin->get( WP . '/wp-admin/index.php' );
+check( '... and a Test sign-in notice', str_contains( $r['body'], 'faable-auth-untested' ) );
+$test_url = function () use ( $admin ): string {
+	$r = $admin->get( WP . '/wp-admin/options-general.php?page=faable-auth' );
+	preg_match( '/name="action" value="faable_auth_test".*?name="_wpnonce" value="([^"]+)"/s', $r['body'], $m );
+	$r = $admin->post( WP . '/wp-admin/admin-post.php', array( 'action' => 'faable_auth_test', '_wpnonce' => $m[1] ?? '' ) );
+	return $r['location'];
+};
+// A test by someone who is not an administrator proves nothing.
+$u = $test_url();
+check( 'Test sign-in starts a Faable login with a test token', str_contains( $u, 'faable-auth=start' ) && str_contains( $u, 'faable-auth-test=' ), $u );
+idp( '/test/next-user?u=alice' );
+$hops = ( new Browser() )->follow( $u );
+$last = end( $hops );
+check( 'a test as an editor: explained, and the native login stays on', 200 === $last['status'] && str_contains( $last['body'], 'not an administrator' ), substr( strip_tags( $last['body'] ), 0, 300 ) );
+check( '... still both logins', str_contains( ( new Browser() )->get( WP . '/wp-login.php' )['body'], 'name="pwd"' ) );
+// A made-up token is a normal login.
+idp( '/test/next-user?u=admin' );
+( new Browser() )->follow( WP . '/wp-login.php?faable-auth=start&faable-auth-test=forged' );
+check( 'a forged test token does not switch anything', str_contains( ( new Browser() )->get( WP . '/wp-login.php' )['body'], 'name="pwd"' ) );
+// The administrator: only Faable from now on.
+$u = $test_url();
+idp( '/test/next-user?u=admin' );
+$tester = new Browser();
+$hops   = $tester->follow( $u );
+$last   = end( $hops );
+check( 'a test as the administrator lands on the settings page', 200 === $last['status'] && str_contains( $last['url'], 'page=faable-auth' ) && str_contains( $last['body'], 'Sign-in with Faable works' ), $last['url'] . ' ' . substr( strip_tags( $last['body'] ), 0, 200 ) );
+check( '... and the Test sign-in box is gone', ! str_contains( $last['body'], 'faable_auth_test' ) );
+check( '... the test token is single use', 1 === preg_match( '/faable-auth-test=([^&]+)/', $u, $tm ) && str_contains( wp_cli( "eval 'var_dump( get_transient( \"faable_auth_test_\" . md5( rawurldecode( \"" . $tm[1] . "\" ) ) ) );'" ), 'bool(false)' ) );
 
 echo "Faable-only login\n";
 $anon = new Browser();

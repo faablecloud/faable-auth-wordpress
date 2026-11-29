@@ -200,6 +200,22 @@ final class Config {
 	}
 
 	/**
+	 * Whether only Faable sign-in is accepted. A new connection (Connect, or
+	 * the first manual one) starts NOT enforced: the native login stays next
+	 * to the Faable button until a test sign-in of an administrator works
+	 * (Admin::test_start, Login::callback). Managed sites, sites configured
+	 * before 1.4.0 (no `enforced` option) and env/constant configurations are
+	 * enforced.
+	 */
+	public static function is_enforced(): bool {
+		if ( self::is_managed() ) {
+			return true;
+		}
+		$o = self::options();
+		return ! array_key_exists( 'enforced', $o ) || ! empty( $o['enforced'] );
+	}
+
+	/**
 	 * Whether a stored secret exists but cannot be decrypted (salts rotated).
 	 */
 	public static function secret_unreadable(): bool {

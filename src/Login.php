@@ -72,7 +72,9 @@ final class Login {
 	 * Current login mode.
 	 */
 	public static function mode(): string {
-		return BreakGlass::login_mode( Config::is_configured(), BreakGlass::from_environment() );
+		// Not enforced yet (a new connection being tested): both logins, as
+		// with break glass.
+		return BreakGlass::login_mode( Config::is_configured(), BreakGlass::from_environment() || ! Config::is_enforced() );
 	}
 
 	/**
@@ -189,6 +191,8 @@ final class Login {
 				'binding'     => hash( 'sha256', $binding ),
 				'redirect_to' => $redirect_to,
 				'expires'     => time() + self::FLOW_TTL,
+				// A test sign-in started from the settings page (Admin::test_start).
+				'test'        => isset( $_GET['faable-auth-test'] ) ? sanitize_text_field( wp_unslash( $_GET['faable-auth-test'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- checked against a single-use transient in the callback.
 			),
 			self::FLOW_TTL
 		);
@@ -294,6 +298,7 @@ final class Login {
 			static fn() => wp_set_auth_cookie( $user->ID, false, is_ssl() )
 		);
 		do_action( 'wp_login', $user->user_login, $user );
+		self::finish_test( (string) ( $flow['test'] ?? '' ), $user );
 
 		$requested = (string) ( $flow['redirect_to'] ?? '' );
 		$fallback  = user_can( $user, 'edit_posts' ) ? admin_url() : home_url( '/' );
@@ -301,6 +306,43 @@ final class Login {
 		$redirect  = apply_filters( 'login_redirect', $redirect, $requested, $user );
 		wp_safe_redirect( $redirect );
 		exit;
+	}
+
+	/**
+	 * A test sign-in (Admin::test_start) that worked: when the user is an
+	 * administrator, only Faable sign-in is accepted from now on. Anyone else
+	 * proves nothing about who will run the site, so the native login stays.
+	 *
+	 * @param string   $token The flow's test token ('' = a normal login).
+	 * @param \WP_User $user  Who signed in.
+	 */
+	private static function finish_test( string $token, \WP_User $user ): void {
+		if ( '' === $token ) {
+			return;
+		}
+		$key = 'faable_auth_test_' . md5( $token );
+		if ( false === get_transient( $key ) ) {
+			return; // Unknown, used or expired: a normal login.
+		}
+		delete_transient( $key );
+		if ( user_can( $user, 'manage_options' ) ) {
+			Config::save( array( 'enforced' => true ) );
+			set_transient( 'faable_auth_notice_' . $user->ID, array( 'connected', __( 'Sign-in with Faable works. From now on only Faable sign-in is accepted: the native login is off. Keep the emergency access instructions at hand.', 'faable-auth' ) ), MINUTE_IN_SECONDS );
+			return;
+		}
+		$roles = implode( ', ', (array) $user->roles );
+		wp_die(
+			'<p>' . esc_html(
+				sprintf(
+					/* translators: 1: user email, 2: WordPress role */
+					__( 'Sign-in with Faable works, but %1$s is %2$s on this site, not an administrator. The native login stays on: test again with a Faable user that has the administrator role of this site.', 'faable-auth' ),
+					$user->user_email,
+					'' !== $roles ? $roles : __( 'no role', 'faable-auth' )
+				)
+			) . '</p><p><a href="' . esc_url( wp_login_url() ) . '">' . esc_html__( 'Log in', 'faable-auth' ) . '</a></p>',
+			esc_html__( 'Faable Auth test sign-in', 'faable-auth' ),
+			array( 'response' => 200 )
+		);
 	}
 
 	/**

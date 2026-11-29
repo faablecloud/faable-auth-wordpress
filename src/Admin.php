@@ -42,6 +42,7 @@ final class Admin {
 		add_action( 'admin_post_faable_auth_connect', array( __CLASS__, 'connect_start' ) );
 		add_action( 'admin_post_faable_auth_connect_return', array( __CLASS__, 'connect_return' ) );
 		add_action( 'admin_post_faable_auth_disconnect', array( __CLASS__, 'disconnect' ) );
+		add_action( 'admin_post_faable_auth_test', array( __CLASS__, 'test_start' ) );
 		add_action( 'admin_post_faable_auth_push_user', array( __CLASS__, 'push_user' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'notices' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( FAABLE_AUTH_FILE ), array( __CLASS__, 'action_links' ) );
@@ -318,9 +319,11 @@ final class Admin {
 				'project_id'        => sanitize_text_field( (string) ( $data['project_id'] ?? '' ) ),
 				'source'            => 'connect',
 				'connected_at'      => time(),
+				// Both logins until a test sign-in of an administrator works.
+				'enforced'          => false,
 			)
 		);
-		self::back( 'connected', __( 'Connected. From now on this site signs in with Faable. Keep the emergency access instructions at hand.', 'faable-auth' ) );
+		self::back( 'connected', __( 'Connected. Test the sign-in with Faable below: the native login stays on until a test sign-in as an administrator works.', 'faable-auth' ) );
 	}
 
 	/**
@@ -353,6 +356,7 @@ final class Admin {
 			}
 			$values[ $key ] = sanitize_text_field( (string) $in[ $key ] );
 		}
+		$was_configured = Config::is_configured();
 		if ( isset( $values['domain'] ) && '' !== $values['domain'] ) {
 			$normalized = Config::normalize_domain( $values['domain'] );
 			if ( '' === $normalized ) {
@@ -382,7 +386,28 @@ final class Admin {
 			$values['federated_logout'] = ! empty( $in['federated_logout'] );
 		}
 		Config::save( $values );
+		// A first manual connection is tested like a Connect one.
+		if ( ! $was_configured && Config::is_configured() && ! Config::is_managed() ) {
+			Config::save( array( 'enforced' => false ) );
+		}
 		self::back( 'saved', __( 'Settings saved.', 'faable-auth' ) );
+	}
+
+	/**
+	 * Start a test sign-in: a real Faable login whose callback switches the
+	 * native login off if an administrator comes back (Login::finish_test).
+	 * The single-use token is what makes a login a test: only this handler
+	 * (nonce + manage_options) creates one.
+	 */
+	public static function test_start(): void {
+		self::guard( 'faable_auth_test' );
+		if ( ! Config::is_configured() ) {
+			self::back( 'error', __( 'Connect the site first.', 'faable-auth' ) );
+		}
+		$token = Pkce::random();
+		set_transient( 'faable_auth_test_' . md5( $token ), get_current_user_id(), 10 * MINUTE_IN_SECONDS );
+		wp_safe_redirect( add_query_arg( 'faable-auth-test', rawurlencode( $token ), Login::start_url( self::page_url() ) ) );
+		exit;
 	}
 
 	/**
@@ -450,6 +475,14 @@ final class Admin {
 		if ( is_array( $notice ) ) {
 			delete_transient( $key );
 			printf( '<div class="notice notice-%s is-dismissible"><p>%s</p></div>', 'error' === $notice[0] ? 'error' : 'success', esc_html( (string) $notice[1] ) );
+		}
+		$screen      = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		$on_settings = $screen && 'settings_page_' . self::PAGE === $screen->id;
+		if ( ! $on_settings && ! Config::is_managed() && ! Config::is_configured() && ! Config::secret_unreadable() ) {
+			echo '<div class="notice notice-info faable-auth-configure"><p><strong>' . esc_html__( 'Faable Auth is installed.', 'faable-auth' ) . '</strong> ' . esc_html__( 'Connect it to your Faable Auth tenant in a few clicks: sign in to Faable, pick the project and the tenant.', 'faable-auth' ) . '</p><p><a class="button button-primary" href="' . esc_url( self::page_url() ) . '">' . esc_html__( 'Configure', 'faable-auth' ) . '</a></p></div>';
+		}
+		if ( ! $on_settings && Config::is_configured() && ! Config::is_enforced() ) {
+			echo '<div class="notice notice-warning faable-auth-untested"><p>' . esc_html__( 'Faable Auth is connected, but the native login is still on until you test the sign-in with Faable.', 'faable-auth' ) . ' <a href="' . esc_url( self::page_url() ) . '">' . esc_html__( 'Test sign-in', 'faable-auth' ) . '</a></p></div>';
 		}
 		if ( Config::is_managed() && ! Config::is_configured() ) {
 			echo '<div class="notice notice-error"><p>' . esc_html__( 'Faable Auth is managed by Faable on this site, but its configuration is incomplete: the native login is active. Contact Faable support.', 'faable-auth' ) . '</p></div>';
@@ -526,19 +559,30 @@ final class Admin {
 					?>
 				</p>
 			<?php else : ?>
-				<p><?php esc_html_e( 'Not connected: the native WordPress login is active. Once connected, only Faable sign-in is accepted.', 'faable-auth' ); ?></p>
+				<p><?php esc_html_e( 'Not connected: the native WordPress login is active. Connect with Faable, test the sign-in, and from then on only Faable sign-in is accepted.', 'faable-auth' ); ?></p>
 			<?php endif; ?>
 			<p>
 				<?php
 				$labels = array(
 					BreakGlass::MODE_NATIVE => __( 'native WordPress login', 'faable-auth' ),
 					BreakGlass::MODE_FAABLE => __( 'Faable only', 'faable-auth' ),
-					BreakGlass::MODE_BOTH   => __( 'Faable and passwords (emergency access ON)', 'faable-auth' ),
+					BreakGlass::MODE_BOTH   => Config::is_enforced() ? __( 'Faable and passwords (emergency access ON)', 'faable-auth' ) : __( 'Faable and passwords, until a test sign-in works', 'faable-auth' ),
 				);
 				/* translators: %s: login mode */
 				echo esc_html( sprintf( __( 'Login mode: %s.', 'faable-auth' ), $labels[ $mode ] ) );
 				?>
 			</p>
+			<?php if ( $configured && ! Config::is_enforced() ) : ?>
+				<div class="notice notice-warning inline faable-auth-test">
+					<p><strong><?php esc_html_e( 'Test the sign-in with Faable', 'faable-auth' ); ?></strong></p>
+					<p><?php esc_html_e( 'The native login stays on until you sign in with Faable as an administrator of this site: then only Faable sign-in is accepted. If the test fails, nothing changes and you can still log in with your password.', 'faable-auth' ); ?></p>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<input type="hidden" name="action" value="faable_auth_test" />
+						<?php wp_nonce_field( 'faable_auth_test' ); ?>
+						<?php submit_button( __( 'Test sign-in with Faable', 'faable-auth' ), 'primary', 'submit', false ); ?>
+					</form>
+				</div>
+			<?php endif; ?>
 			<?php if ( ! $managed && ! Config::is_locked( 'FAABLE_AUTH_CLIENT_ID' ) ) : ?>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="display:inline-block;margin-right:8px">
 					<input type="hidden" name="action" value="faable_auth_connect" />

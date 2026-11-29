@@ -4,7 +4,7 @@ Tags: login, sso, openid connect, oidc, authentication
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,13 +103,18 @@ Faable terms of service: https://faable.com/docs/platform/terms-of-service — p
 
 1. Install and activate the plugin.
 2. Settings → Faable Auth → Connect with Faable (not needed on Faable hosting).
-3. Read the emergency access section above.
+3. Test sign-in with Faable as an administrator: until then the native login stays on.
+4. Read the emergency access section above.
 
 == Uninstall ==
 
 Removing the plugin brings back the normal WordPress login. Users created by the plugin have no local password: each of them sets one with "Lost your password?".
 
 == Changelog ==
+
+= 1.4.0 =
+* Test before switching: a new connection keeps the native login next to the Faable button until a test sign-in as an administrator works (Settings → Faable Auth → Test sign-in with Faable). Sites connected before keep working as they are.
+* A Configure notice after installing, until the site is connected.
 
 = 1.3.0 =
 * Back-channel logout: when a Faable session ends (sign-out on another site, revoked sessions, password change), the WordPress sessions it started end too. Action: `faable_auth_backchannel_logout`.
