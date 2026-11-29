@@ -434,6 +434,45 @@ idp( '/test/next-prefix?p=' );
 $connect( $e );
 check( 'Connect without a prefix (shared roles, or an older auth): none stored', '' === wp_cli( 'option pluck faable_auth_settings role_prefix' ) );
 
+// --- Back-channel logout: Faable Auth ends a session server to server.
+echo "Back-channel logout\n";
+idp( '/test/set-roles?u=alice&r=editor' );
+$in      = fn( Browser $b ) => 200 === $b->get( WP . '/wp-admin/profile.php' )['status'];
+$session = function () use ( $in ): array {
+	$b = new Browser();
+	faable_login( $b, 'alice' );
+	return array( $b, idp( '/test/last-sid?u=alice' )['sid'] );
+};
+$bcl = fn( array $q ) => ( new Browser() )->post( WP . '/wp-login.php?faable-auth=backchannel-logout', array( 'logout_token' => idp( '/test/logout-token?' . http_build_query( $q ) )['token'] ) );
+list( $a1, $sid1 ) = $session();
+list( $a2, $sid2 ) = $session();
+check( 'two sessions of alice, each with its Faable sid', $in( $a1 ) && $in( $a2 ) && '' !== $sid1 && $sid1 !== $sid2, "$sid1 $sid2" );
+$r = $bcl( array( 'sub' => 'user_alice', 'sid' => $sid1 ) );
+check( 'a valid logout token is accepted (200)', 200 === $r['status'] && str_contains( $r['body'], '"ended":1' ), $r['status'] . ' ' . $r['body'] );
+check( '... and ends only the session of that sid', ! $in( $a1 ) && $in( $a2 ) );
+$r = $bcl( array( 'sub' => 'user_alice', 'sid' => 'sid_unknown', 'jti' => 'fixed-jti-1' ) );
+check( 'an unknown sid ends nothing', 200 === $r['status'] && $in( $a2 ), $r['body'] );
+$r = $bcl( array( 'sub' => 'user_alice', 'sid' => $sid2, 'jti' => 'fixed-jti-1' ) );
+check( 'a replayed jti is refused', 400 === $r['status'] && str_contains( $r['body'], 'already used' ) && $in( $a2 ), $r['status'] . ' ' . $r['body'] );
+$r = $bcl( array( 'sub' => 'user_alice', 'sid' => $sid2, 'nonce' => 'n' ) );
+check( 'a token with a nonce is refused', 400 === $r['status'] && $in( $a2 ), $r['body'] );
+$r = $bcl( array( 'sub' => 'user_alice', 'sid' => $sid2, 'no_events' => 1 ) );
+check( 'a token without the back-channel event is refused', 400 === $r['status'] && $in( $a2 ), $r['body'] );
+$r = $bcl( array( 'sub' => 'user_alice', 'sid' => $sid2, 'aud' => 'client_other_site' ) );
+check( 'a token for another client is refused', 400 === $r['status'] && $in( $a2 ), $r['body'] );
+$r = ( new Browser() )->post( WP . '/wp-login.php?faable-auth=backchannel-logout', array( 'logout_token' => 'not.a.jwt' ) );
+check( 'garbage is refused', 400 === $r['status'] && $in( $a2 ) );
+$r = ( new Browser() )->get( WP . '/wp-login.php?faable-auth=backchannel-logout' );
+check( 'GET is refused', 405 === $r['status'], (string) $r['status'] );
+list( $a3 ) = $session();
+$r = $bcl( array( 'sub' => 'user_alice' ) );
+check( 'sub only: every session of the user ends', 200 === $r['status'] && ! $in( $a2 ) && ! $in( $a3 ), $r['body'] );
+list( $a4, $sid4 ) = $session();
+$r = $bcl( array( 'sid' => $sid4 ) );
+check( 'sid only: the session that carries it ends', 200 === $r['status'] && ! $in( $a4 ), $r['body'] );
+$r = $e->get( WP . '/wp-admin/options-general.php?page=faable-auth' );
+check( 'settings page shows the back-channel logout URL', str_contains( $r['body'], WP . '/wp-login.php?faable-auth=backchannel-logout' ) );
+
 // WordPress address != site address (WordPress in a subdirectory): the
 // callback and the logout return live where wp-login.php is, and Connect
 // sends that base, so `<site_url>/wp-login.php?faable-auth=callback` (what

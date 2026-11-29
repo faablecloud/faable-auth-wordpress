@@ -13,10 +13,11 @@
 define( 'FAABLE_AUTH_TESTING', true );
 define( 'ABSPATH', __DIR__ . '/' ); // the classes refuse to load outside WordPress.
 $root = dirname( __DIR__ );
-foreach ( array( 'Jwt', 'Pkce', 'RoleMapper', 'BreakGlass', 'LoginLink', 'Crypto' ) as $c ) {
+foreach ( array( 'Jwt', 'Pkce', 'RoleMapper', 'BreakGlass', 'LoginLink', 'Crypto', 'Backchannel' ) as $c ) {
 	require $root . '/src/' . $c . '.php';
 }
 
+use FaableAuth\Backchannel;
 use FaableAuth\BreakGlass;
 use FaableAuth\Crypto;
 use FaableAuth\Jwt;
@@ -79,6 +80,37 @@ check( 'effective: a custom map wins over the prefix', array( 'staff' => 'editor
 check( 'effective: an invalid prefix counts as none', RoleMapper::default_map() === RoleMapper::effective( '', 'Blog!' ) );
 check( 'automatic: default and site map are automatic, a custom map is not', RoleMapper::is_automatic( RoleMapper::default_map(), 'blog' ) && RoleMapper::is_automatic( $site, 'blog' ) && ! RoleMapper::is_automatic( array( 'staff' => 'editor' ), 'blog' ) );
 check( 'automatic: another prefix\'s site map is not this site\'s', ! RoleMapper::is_automatic( RoleMapper::site_map( 'shop' ), 'blog' ) );
+
+// ---------------------------------------------------------------- Back-channel logout
+echo "Back-channel logout\n";
+$now = 1800000000;
+$lt  = array( 'iss' => 'https://t.auth', 'aud' => 'c', 'sub' => 'user_1', 'sid' => 's1', 'iat' => $now, 'exp' => $now + 120, 'jti' => 'j1', 'events' => array( Backchannel::EVENT => array() ) );
+check( 'a well-formed logout token passes', null === Backchannel::problem( $lt, $now ) );
+check( 'with a nonce it is refused (an ID token is never a logout token)', 'nonce present' === Backchannel::problem( $lt + array( 'nonce' => 'n' ), $now ) );
+$no_ev = $lt;
+unset( $no_ev['events'] );
+check( 'without the back-channel event it is refused', null !== Backchannel::problem( $no_ev, $now ) );
+check( 'another event is refused', null !== Backchannel::problem( array( 'events' => array( 'https://other/event' => array() ) ) + $lt, $now ) );
+$only_sid = $lt;
+unset( $only_sid['sub'] );
+$only_sub = $lt;
+unset( $only_sub['sid'] );
+$neither = $only_sid;
+unset( $neither['sid'] );
+check( 'sub or sid alone is enough', null === Backchannel::problem( $only_sid, $now ) && null === Backchannel::problem( $only_sub, $now ) );
+check( 'neither sub nor sid is refused', 'neither sub nor sid' === Backchannel::problem( $neither, $now ) );
+$no_jti = $lt;
+unset( $no_jti['jti'] );
+check( 'without jti it is refused', 'missing jti' === Backchannel::problem( $no_jti, $now ) );
+check( 'an old iat is refused', 'too old' === Backchannel::problem( array( 'iat' => $now - 601 ) + $lt, $now ) );
+$sessions = array(
+	'v1' => array( 'expiration' => 1, 'faable_sid' => 's1' ),
+	'v2' => array( 'expiration' => 1, 'faable_sid' => 's2' ),
+	'v3' => array( 'expiration' => 1 ),
+	'v4' => array( 'expiration' => 1, 'faable_sid' => 's1' ),
+);
+check( 'only the sessions of that sid end', array( 'v2', 'v3' ) === array_keys( Backchannel::without_sid( $sessions, 's1' ) ) );
+check( 'an unknown sid ends nothing', 4 === count( Backchannel::without_sid( $sessions, 'zz' ) ) );
 
 // ---------------------------------------------------------------- JWT
 echo "JWT\n";

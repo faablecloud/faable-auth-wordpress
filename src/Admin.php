@@ -630,6 +630,7 @@ final class Admin {
 				<label><input type="checkbox" name="faable_auth[federated_logout]" value="1" <?php checked( Config::federated_logout() ); ?> <?php disabled( Config::is_locked( 'FAABLE_AUTH_FEDERATED_LOGOUT' ) ); ?> />
 					<?php esc_html_e( 'Also end the Faable session on logout.', 'faable-auth' ); ?></label>
 				<p class="description"><?php esc_html_e( 'Requires this URL in the client\'s logout URLs:', 'faable-auth' ); ?> <code><?php echo esc_html( Config::logout_return_uri() ); ?></code></p>
+				<p class="description" id="fa-backchannel"><?php esc_html_e( 'Back-channel logout: when a Faable session ends (signed out on another site of the tenant, revoked in the dashboard, password changed), Faable Auth tells this site and its WordPress sessions end too. The client\'s back-channel logout URL must be:', 'faable-auth' ); ?> <code><?php echo esc_html( Backchannel::url() ); ?></code></p>
 
 				<?php submit_button(); ?>
 			</form>

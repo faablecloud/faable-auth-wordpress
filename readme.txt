@@ -4,7 +4,7 @@ Tags: login, sso, openid connect, oidc, authentication
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -61,6 +61,10 @@ The roles of a user are read from the ID token's `roles` claim when the site req
 
 Roles are managed in the project's Faable Auth tenant: being a member of the Faable project gives no role on the site.
 
+= Back-channel logout =
+
+When a Faable session ends (the user signs out of another site of the tenant with federated logout, an administrator revokes their sessions in the dashboard, or the password changes), Faable Auth tells the site server to server and its WordPress sessions from that sign-in end too (OpenID Connect Back-Channel Logout). The client's back-channel logout URL is `<WordPress address>/wp-login.php?faable-auth=backchannel-logout` (shown in Settings → Faable Auth → Logout); Connect with Faable registers it. Sessions started before 1.3.0 end when they expire, or with a logout of every session of the user. Removing a role in Faable Auth does not end an open session: the role is read again on the next login.
+
 = Several WordPress sites on one tenant =
 
 Connect as many sites as you like to the same Faable Auth tenant: each one gets its own client, and the people are the same everywhere, with one sign-in. By default the roles are shared: an `editor` of the tenant is an editor on every site.
@@ -81,7 +85,7 @@ Application Passwords are off: move each front-end from Basic Auth to a client_c
 
 = Developers =
 
-Filters: `faable_auth_wp_role`, `faable_auth_authorize_params`, `faable_auth_rest_user_id`. Actions: `faable_auth_user_created`, `faable_auth_user_synced`, `faable_auth_login_failed`, `faable_auth_login_link_used`.
+Filters: `faable_auth_wp_role`, `faable_auth_authorize_params`, `faable_auth_rest_user_id`. Actions: `faable_auth_user_created`, `faable_auth_user_synced`, `faable_auth_login_failed`, `faable_auth_login_link_used`, `faable_auth_backchannel_logout`.
 
 Multisite is not supported in this version.
 
@@ -106,6 +110,9 @@ Faable terms of service: https://faable.com/docs/platform/terms-of-service — p
 Removing the plugin brings back the normal WordPress login. Users created by the plugin have no local password: each of them sets one with "Lost your password?".
 
 == Changelog ==
+
+= 1.3.0 =
+* Back-channel logout: when a Faable session ends (sign-out on another site, revoked sessions, password change), the WordPress sessions it started end too. Action: `faable_auth_backchannel_logout`.
 
 = 1.2.0 =
 * Several WordPress sites on one tenant: a role prefix gives each site its own roles (`blog:editor`), set in the settings, with `FAABLE_AUTH_ROLE_PREFIX` or in Connect with Faable. Without it the roles stay shared, as before.

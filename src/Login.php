@@ -125,6 +125,11 @@ final class Login {
 			LoginLink::handle();
 			return;
 		}
+		// Server to server, whatever the login mode: a session that ended in
+		// Faable Auth ends here too, break glass or not.
+		if ( 'backchannel-logout' === $fa ) {
+			Backchannel::handle();
+		}
 		$mode = self::mode();
 		if ( BreakGlass::MODE_NATIVE === $mode ) {
 			return;
@@ -282,7 +287,12 @@ final class Login {
 
 		update_user_meta( $user->ID, self::META_IDTOK, (string) $tokens['id_token'] );
 		wp_set_current_user( $user->ID );
-		wp_set_auth_cookie( $user->ID, false, is_ssl() );
+		// The session records the Faable session (`sid`), so a back-channel
+		// logout of that session ends it (Backchannel).
+		Backchannel::with_sid(
+			isset( $claims['sid'] ) && is_string( $claims['sid'] ) ? $claims['sid'] : null,
+			static fn() => wp_set_auth_cookie( $user->ID, false, is_ssl() )
+		);
 		do_action( 'wp_login', $user->user_login, $user );
 
 		$requested = (string) ( $flow['redirect_to'] ?? '' );
@@ -389,7 +399,17 @@ final class Login {
 	}
 
 	/**
-	 * The user linked to a Faable Auth subject.
+	 * The user linked to a Faable Auth subject (Backchannel).
+	 *
+	 * @param string $sub Subject.
+	 * @param string $iss Issuer.
+	 */
+	public static function linked_user( string $sub, string $iss ): ?\WP_User {
+		return self::find_linked( $sub, $iss );
+	}
+
+	/**
+	 * The user linked to a Faable Auth subject of this issuer.
 	 *
 	 * @param string $sub Subject.
 	 * @param string $iss Issuer.

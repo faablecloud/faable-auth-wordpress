@@ -63,6 +63,7 @@ the platform has configured the site (`FAABLE_AUTH_CLIENT_ID` in the environment
 |---|---|
 | `faable-auth.php` | plugin header, bootstrap |
 | `src/Login.php` | wp-login.php flow, provisioning, role sync, password lockdown |
+| `src/Backchannel.php` | OIDC back-channel logout: `?faable-auth=backchannel-logout`, `sid` on each session |
 | `src/Oidc.php` | discovery, JWKS, token endpoint, Management API roles |
 | `src/Jwt.php`, `src/Pkce.php`, `src/RoleMapper.php`, `src/BreakGlass.php`, `src/Crypto.php` | pure logic, unit-tested |
 | `src/LoginLink.php`, `src/Cli.php` | one-time links, `wp faable-auth` |

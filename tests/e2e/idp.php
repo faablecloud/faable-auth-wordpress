@@ -141,6 +141,24 @@ switch ( true ) {
 		json( array( 'count' => (int) @file_get_contents( DIR . '/cc_count' ) ) );
 
 	// Test control: change a user's roles.
+	// Test control: the sid of a user's last login.
+	case '/test/last-sid' === $path:
+		json( array( 'sid' => trim( (string) @file_get_contents( DIR . '/last_sid_' . preg_replace( '/\W/', '', $_GET['u'] ?? '' ) ) ) ) );
+
+	// Test control: a logout_token as Faable Auth signs it (auth
+	// services/backchannel_logout/logout_token.ts), or a broken one.
+	case '/test/logout-token' === $path:
+		$claims = array( 'aud' => $_GET['aud'] ?? CLIENT_ID, 'exp' => time() + 120 );
+		foreach ( array( 'sub', 'sid', 'nonce', 'jti' ) as $k ) {
+			if ( isset( $_GET[ $k ] ) ) {
+				$claims[ $k ] = $_GET[ $k ];
+			}
+		}
+		if ( empty( $_GET['no_events'] ) ) {
+			$claims['events'] = array( 'http://schemas.openid.net/event/backchannel-logout' => new stdClass() );
+		}
+		json( array( 'token' => jwt( $claims ) ) );
+
 	// Test control: the role prefix the "dashboard" hands over on the next Connect.
 	case '/test/next-prefix' === $path:
 		file_put_contents( DIR . '/next_prefix', $_GET['p'] ?? '' );
@@ -189,6 +207,9 @@ switch ( true ) {
 			if ( $c['nonce'] ) {
 				$id['nonce'] = $c['nonce'];
 			}
+			// The SSO session, as Faable Auth puts it in the ID token (back-channel logout).
+			$id['sid'] = 'sid_' . bin2hex( random_bytes( 6 ) );
+			file_put_contents( DIR . '/last_sid_' . $c['user'], $id['sid'] );
 			json( array( 'access_token' => jwt( array( 'sub' => $sub, 'client_id' => CLIENT_ID, 'aud' => ISS . '/userinfo' ) ), 'id_token' => jwt( $id ), 'token_type' => 'Bearer', 'expires_in' => 3600 ) );
 		}
 		if ( 'client_credentials' === ( $_POST['grant_type'] ?? '' ) ) {
