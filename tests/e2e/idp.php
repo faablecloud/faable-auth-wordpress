@@ -141,6 +141,11 @@ switch ( true ) {
 		json( array( 'count' => (int) @file_get_contents( DIR . '/cc_count' ) ) );
 
 	// Test control: change a user's roles.
+	// Test control: the role prefix the "dashboard" hands over on the next Connect.
+	case '/test/next-prefix' === $path:
+		file_put_contents( DIR . '/next_prefix', $_GET['p'] ?? '' );
+		json( array( 'ok' => true ) );
+
 	case '/test/set-roles' === $path:
 		file_put_contents( DIR . '/roles_' . preg_replace( '/\W/', '', $_GET['u'] ?? '' ), $_GET['r'] ?? '' );
 		json( array( 'ok' => true ) );
@@ -310,7 +315,8 @@ switch ( true ) {
 		}
 		file_put_contents( DIR . '/last_connect', json_encode( $_GET ) );
 		$code = bin2hex( random_bytes( 16 ) );
-		store( 'handoff_' . $code, array( 'challenge' => $_GET['code_challenge'] ) );
+		$prefix = trim( (string) @file_get_contents( DIR . '/next_prefix' ) );
+		store( 'handoff_' . $code, array( 'challenge' => $_GET['code_challenge'], 'role_prefix' => '' === $prefix ? null : $prefix ) );
 		$sep = false === strpos( $_GET['return_to'], '?' ) ? '?' : '&';
 		header( 'Location: ' . $_GET['return_to'] . $sep . http_build_query( array( 'code' => $code, 'state' => $_GET['state'] ) ) );
 		http_response_code( 302 );
@@ -328,6 +334,6 @@ switch ( true ) {
 		if ( b64u( hash( 'sha256', (string) ( $in['code_verifier'] ?? '' ), true ) ) !== $h['challenge'] ) {
 			json( array( 'error' => 'invalid_grant', 'message' => 'PKCE verification failed' ), 400 );
 		}
-		json( array( 'auth_domain' => ISS, 'client_id' => CLIENT_ID, 'client_secret' => CLIENT_SECRET, 'project_id' => 'project_test', 'account_id' => ACCOUNT ) );
+		json( array( 'auth_domain' => ISS, 'client_id' => CLIENT_ID, 'client_secret' => CLIENT_SECRET, 'project_id' => 'project_test', 'account_id' => ACCOUNT, 'role_prefix' => $h['role_prefix'] ?? null ) );
 }
 json( array( 'error' => 'not_found', 'path' => $path ), 404 );

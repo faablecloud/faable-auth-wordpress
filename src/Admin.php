@@ -214,6 +214,9 @@ final class Admin {
 				'state'                 => $state,
 				'code_challenge'        => $challenge,
 				'code_challenge_method' => 'S256',
+				// What this plugin understands: the dashboard offers "roles for
+				// this site only" from 1.2.0 (an older one ignores role_prefix).
+				'plugin_version'        => FAABLE_AUTH_VERSION,
 			),
 			'',
 			'&',
@@ -300,6 +303,12 @@ final class Admin {
 		if ( '' === $domain || '' === $id || '' === $secret ) {
 			self::back( 'error', __( 'Faable answered without the client credentials.', 'faable-auth' ) );
 		}
+		// Roles for this site only, as chosen in the dashboard (absent from an
+		// older auth = shared, the behaviour before prefixes existed).
+		$prefix = strtolower( sanitize_text_field( (string) ( $data['role_prefix'] ?? '' ) ) );
+		if ( ! Config::is_locked( 'FAABLE_AUTH_ROLE_PREFIX' ) ) {
+			Config::save( array( 'role_prefix' => RoleMapper::valid_prefix( $prefix ) ? $prefix : '' ) );
+		}
 		Config::save(
 			array(
 				'domain'            => $domain,
@@ -355,8 +364,19 @@ final class Admin {
 			$values['client_secret_enc'] = Config::encrypt_secret( trim( (string) $in['client_secret'] ) );
 			$values['source']            = 'manual';
 		}
+		// The textarea shows the map in effect; posted back unchanged it is
+		// stored as "automatic" (''), so the prefix keeps deciding it.
+		$shown_prefix = Config::role_prefix();
+		if ( ! Config::is_locked( 'FAABLE_AUTH_ROLE_PREFIX' ) && isset( $in['role_prefix'] ) ) {
+			$prefix = strtolower( trim( sanitize_text_field( (string) $in['role_prefix'] ) ) );
+			if ( '' !== $prefix && ! RoleMapper::valid_prefix( $prefix ) ) {
+				self::back( 'error', __( 'The role prefix must be lowercase letters, digits and hyphens (up to 40), e.g. blog', 'faable-auth' ) );
+			}
+			$values['role_prefix'] = $prefix;
+		}
 		if ( ! Config::is_locked( 'FAABLE_AUTH_ROLE_MAP' ) && isset( $in['role_map'] ) ) {
-			$values['role_map'] = RoleMapper::to_text( RoleMapper::parse( sanitize_textarea_field( (string) $in['role_map'] ) ) );
+			$map                = RoleMapper::parse( sanitize_textarea_field( (string) $in['role_map'] ) );
+			$values['role_map'] = RoleMapper::is_automatic( $map, $shown_prefix ) ? '' : RoleMapper::to_text( $map );
 		}
 		if ( ! Config::is_locked( 'FAABLE_AUTH_FEDERATED_LOGOUT' ) ) {
 			$values['federated_logout'] = ! empty( $in['federated_logout'] );
@@ -572,6 +592,25 @@ final class Admin {
 				<?php endif; ?>
 
 				<h2><?php esc_html_e( 'Roles', 'faable-auth' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<tr><th scope="row"><label for="fa-role-prefix"><?php esc_html_e( 'Roles for this site only', 'faable-auth' ); ?></label></th><td>
+						<input type="text" class="regular-text code" id="fa-role-prefix" name="faable_auth[role_prefix]" value="<?php echo esc_attr( Config::role_prefix() ); ?>" placeholder="<?php esc_attr_e( 'e.g. blog', 'faable-auth' ); ?>" <?php echo Config::is_locked( 'FAABLE_AUTH_ROLE_PREFIX' ) ? 'readonly' : ''; ?> />
+						<p class="description">
+							<?php
+							if ( '' !== Config::role_prefix() ) {
+								/* translators: 1: an example tenant role of this site, 2: the same role without prefix. */
+								echo esc_html( sprintf( __( 'This site maps its own tenant roles (%1$s, …). A user with %2$s, without the prefix, gets no access here.', 'faable-auth' ), Config::role_prefix() . ':editor', 'editor' ) );
+							} else {
+								esc_html_e( 'Empty: the roles are shared by every site of the tenant (an editor of the tenant is an editor on all of them).', 'faable-auth' );
+							}
+							?>
+							<?php esc_html_e( 'Several WordPress sites on one tenant? Give each one a prefix, e.g. blog: it then maps blog:administrator, blog:editor… Changing it leaves out whoever only has the roles of the old setting.', 'faable-auth' ); ?>
+							<?php if ( Config::is_locked( 'FAABLE_AUTH_ROLE_PREFIX' ) ) : ?>
+								<?php esc_html_e( 'Set by FAABLE_AUTH_ROLE_PREFIX (environment or wp-config.php).', 'faable-auth' ); ?>
+							<?php endif; ?>
+						</p>
+					</td></tr>
+				</table>
 				<p><?php esc_html_e( 'One "Faable Auth role = WordPress role" per line. A user whose roles map to nothing is refused. Roles are re-synced on every login.', 'faable-auth' ); ?></p>
 				<textarea name="faable_auth[role_map]" rows="7" cols="50" class="code" <?php echo Config::is_locked( 'FAABLE_AUTH_ROLE_MAP' ) ? 'readonly' : ''; ?>><?php echo esc_textarea( RoleMapper::to_text( Config::role_map() ) ); ?></textarea>
 

@@ -4,7 +4,7 @@ Tags: login, sso, openid connect, oidc, authentication
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.1.4
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,7 +47,7 @@ If Faable Auth cannot be reached, nobody can log in. There are two ways in, and 
 * `FAABLE_AUTH_DOMAIN`: the tenant URL, e.g. `https://acme.auth.faable.link` (or its custom domain). It is the issuer of the tokens, without a trailing slash.
 * `FAABLE_AUTH_CLIENT_ID`, `FAABLE_AUTH_CLIENT_SECRET`: the site's OIDC client in that tenant.
 
-Optional: `FAABLE_AUTH_ROLE_MAP` (JSON or `faable_role = wp_role` lines), `FAABLE_AUTH_AUDIENCE` (an API whose ID tokens include roles), `FAABLE_AUTH_REST_AUDIENCE`, `FAABLE_AUTH_REST_USER`, `FAABLE_AUTH_REST_CLIENTS`, `FAABLE_AUTH_REST_SCOPE` (machine-to-machine REST), `FAABLE_AUTH_FEDERATED_LOGOUT`. Each can also be a PHP constant in `wp-config.php`. A value set this way wins over the settings page and shows there read-only.
+Optional: `FAABLE_AUTH_ROLE_MAP` (JSON or `faable_role = wp_role` lines), `FAABLE_AUTH_ROLE_PREFIX` (roles for this site only, see below), `FAABLE_AUTH_AUDIENCE` (an API whose ID tokens include roles), `FAABLE_AUTH_REST_AUDIENCE`, `FAABLE_AUTH_REST_USER`, `FAABLE_AUTH_REST_CLIENTS`, `FAABLE_AUTH_REST_SCOPE` (machine-to-machine REST), `FAABLE_AUTH_FEDERATED_LOGOUT`. Each can also be a PHP constant in `wp-config.php`. A value set this way wins over the settings page and shows there read-only.
 
 **Anywhere else**, go to Settings → Faable Auth and press **Connect with Faable**. You log in to Faable, pick the project and the Auth tenant, and the site comes back connected. If you cannot use that, create a web client in your tenant with this redirect URI (the settings page shows it) and paste the domain, client ID and secret in the manual section:
 
@@ -60,6 +60,12 @@ Until the site is connected, the normal WordPress login stays on, so the adminis
 The roles of a user are read from the ID token's `roles` claim when the site requests an audience (`FAABLE_AUTH_AUDIENCE`) whose API includes roles in ID tokens. Otherwise the plugin reads them from your tenant's Management API (`GET /user/:id/roles`) with a client_credentials token limited to `read:rolemembers`, cached for its lifetime (about one machine-to-machine token a day). If roles cannot be read, the login is refused.
 
 Roles are managed in the project's Faable Auth tenant: being a member of the Faable project gives no role on the site.
+
+= Several WordPress sites on one tenant =
+
+Connect as many sites as you like to the same Faable Auth tenant: each one gets its own client, and the people are the same everywhere, with one sign-in. By default the roles are shared: an `editor` of the tenant is an editor on every site.
+
+To give each site its own roles, give it a role prefix (Settings → Faable Auth → Roles for this site only, `FAABLE_AUTH_ROLE_PREFIX`, or the choice in Connect with Faable). With the prefix `blog`, the site maps `blog:administrator`, `blog:editor`, `blog:author`, `blog:contributor` and `blog:subscriber`, and a tenant role without the prefix gives no access to it. Users added in WordPress get the prefixed role in Faable Auth, so they get nothing on the other sites. Changing the prefix leaves out whoever only has the roles of the old setting: give them the new roles first. A custom role map still wins over the prefix.
 
 = Users added in WordPress =
 
@@ -100,6 +106,9 @@ Faable terms of service: https://faable.com/docs/platform/terms-of-service — p
 Removing the plugin brings back the normal WordPress login. Users created by the plugin have no local password: each of them sets one with "Lost your password?".
 
 == Changelog ==
+
+= 1.2.0 =
+* Several WordPress sites on one tenant: a role prefix gives each site its own roles (`blog:editor`), set in the settings, with `FAABLE_AUTH_ROLE_PREFIX` or in Connect with Faable. Without it the roles stay shared, as before.
 
 = 1.1.4 =
 * The login callback and the logout return URL follow the WordPress login URL, so sites whose WordPress address differs from the site address (WordPress in a subdirectory) work.

@@ -15,6 +15,11 @@
  *                              "include roles in ID token" on: roles then come
  *                              in the ID token instead of a Management API call.
  *   FAABLE_AUTH_ROLE_MAP       Optional. Role map (JSON or `role = wp_role` lines).
+ *   FAABLE_AUTH_ROLE_PREFIX    Optional. Roles for this site only: the default map
+ *                              becomes `<prefix>:administrator`, `<prefix>:editor`…
+ *                              and unprefixed tenant roles give no access. For
+ *                              several WordPress sites on one tenant. Empty: the
+ *                              roles are shared by every site of the tenant.
  *   FAABLE_AUTH_REST_AUDIENCE  Optional. Enables Bearer M2M tokens on the REST API:
  *                              the API identifier those tokens are issued for.
  *   FAABLE_AUTH_REST_USER      WordPress login the M2M requests act as.
@@ -54,6 +59,7 @@ final class Config {
 		'FAABLE_AUTH_CLIENT_SECRET' => 'client_secret',
 		'FAABLE_AUTH_AUDIENCE'      => 'audience',
 		'FAABLE_AUTH_ROLE_MAP'      => 'role_map',
+		'FAABLE_AUTH_ROLE_PREFIX'   => 'role_prefix',
 		'FAABLE_AUTH_REST_AUDIENCE' => 'rest_audience',
 		'FAABLE_AUTH_REST_USER'     => 'rest_user',
 		'FAABLE_AUTH_REST_CLIENTS'  => 'rest_clients',
@@ -217,7 +223,16 @@ final class Config {
 	 * The role map in effect.
 	 */
 	public static function role_map(): array {
-		return RoleMapper::parse( self::get( 'FAABLE_AUTH_ROLE_MAP' ) );
+		return RoleMapper::effective( self::get( 'FAABLE_AUTH_ROLE_MAP' ), self::role_prefix() );
+	}
+
+	/**
+	 * The role prefix of this site ('' = roles shared with the tenant's other
+	 * sites). An invalid value counts as none.
+	 */
+	public static function role_prefix(): string {
+		$p = strtolower( self::get( 'FAABLE_AUTH_ROLE_PREFIX' ) );
+		return RoleMapper::valid_prefix( $p ) ? $p : '';
 	}
 
 	/**

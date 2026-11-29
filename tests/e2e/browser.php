@@ -102,6 +102,7 @@ $r = $admin->post( WP . '/wp-admin/admin-post.php', array( 'action' => 'faable_a
 $c = q( $r['location'] );
 check( 'Connect redirects to the dashboard', 302 === $r['status'] && str_starts_with( $r['location'], IDP . '/connect/wordpress?' ), $r['location'] );
 check( 'Connect sends site_url, return_to, state, S256 challenge', 'http://wp.test' === ( $c['site_url'] ?? '' ) && WP . '/wp-admin/admin-post.php?action=faable_auth_connect_return' === ( $c['return_to'] ?? '' ) && 43 === strlen( $c['state'] ?? '' ) && 43 === strlen( $c['code_challenge'] ?? '' ) && 'S256' === ( $c['code_challenge_method'] ?? '' ), json_encode( $c ) );
+check( 'Connect says which plugin version asks (the dashboard offers role prefixes from 1.2.0)', preg_match( '/^\d+\.\d+\.\d+/', $c['plugin_version'] ?? '' ) && version_compare( $c['plugin_version'], '1.2.0', '>=' ), json_encode( $c ) );
 $hops = $admin->follow( $r['location'] );
 $last = end( $hops );
 check( 'handoff exchanged and stored', str_contains( $last['body'], 'Connected.' ) && str_contains( $last['body'], 'client_wp' ), substr( strip_tags( $last['body'] ), 0, 300 ) );
@@ -309,6 +310,33 @@ check( 'profile: svc is a Local service user', str_contains( $r['body'], 'Local 
 $r = $e->get( WP . '/wp-admin/users.php' );
 check( 'users list: Sign-in column', str_contains( $r['body'], 'Service (Application Password)' ) && str_contains( $r['body'], '>Faable Auth<' ) );
 wp_cli( 'config delete FAABLE_AUTH_APP_PASSWORD_USERS' );
+
+// --- Roles for this site only (several WordPress sites on one tenant). The
+// platform sets FAABLE_AUTH_ROLE_PREFIX as it does the connection.
+echo "Roles for this site only\n";
+$saved_map = wp_cli( 'option pluck faable_auth_settings role_map' );
+wp_cli( "eval 'FaableAuth\\Config::save( array( \"role_map\" => \"\" ) );'" );
+wp_cli( 'config set FAABLE_AUTH_ROLE_PREFIX blog' );
+sleep( 3 ); // opcache: Apache sees the new wp-config.php after revalidate_freq.
+idp( '/test/set-roles?u=alice&r=editor' );
+$hops = faable_login( new Browser(), 'alice' );
+check( 'prefixed site: a tenant editor without the prefix is refused', 403 === end( $hops )['status'], (string) end( $hops )['status'] );
+idp( '/test/set-roles?u=alice&r=' . rawurlencode( 'shop:administrator' ) );
+$hops = faable_login( new Browser(), 'alice' );
+check( '... and so is an administrator of another site of the tenant', 403 === end( $hops )['status'] );
+idp( '/test/set-roles?u=alice&r=' . rawurlencode( 'blog:editor' ) );
+faable_login( new Browser(), 'alice' );
+check( '... while blog:editor is an editor here', 'editor' === wp_cli( 'user get alice --field=roles' ) );
+wp_cli( 'user create fern fern@example.com --role=author' );
+$fern = wp_cli( 'user meta get fern faable_auth_sub' );
+$mg   = idp( '/test/mgmt' );
+check( 'UserSync gives the prefixed role, so the other sites of the tenant gain nothing', in_array( 'blog:author', $mg['roles'], true ) && array( 'blog:author' ) === ( $mg['grants'][ $fern ] ?? null ), json_encode( $mg['grants'][ $fern ] ?? null ) );
+$r = $e->get( WP . '/wp-admin/options-general.php?page=faable-auth' );
+check( 'settings page: the prefix read-only and the map it gives', str_contains( $r['body'], 'id="fa-role-prefix"' ) && preg_match( '/id="fa-role-prefix"[^>]*value="blog"[^>]*readonly/', $r['body'] ) && str_contains( $r['body'], 'blog:editor = editor' ) );
+wp_cli( 'config delete FAABLE_AUTH_ROLE_PREFIX' );
+sleep( 3 );
+wp_cli( 'option patch update faable_auth_settings role_map ' . escapeshellarg( $saved_map ) );
+idp( '/test/set-roles?u=alice&r=editor' );
 sleep( 3 );
 $r = $rest( 'svc', $svc_pw );
 check( 'not listed: the same Application Password is refused', 401 === $r['status'], $r['status'] . ' ' . substr( $r['body'], 0, 200 ) );
@@ -388,6 +416,23 @@ check( '... and a posted client id is still ignored', ! str_contains( wp_cli( 'o
 foreach ( array( 'FAABLE_AUTH_MANAGED', 'FAABLE_AUTH_DOMAIN', 'FAABLE_AUTH_CLIENT_SECRET', 'FAABLE_AUTH_PROJECT_ID', 'FAABLE_AUTH_ACCOUNT_ID' ) as $c ) {
 	wp_cli( "config delete $c" );
 }
+
+// --- Connect hands over the role prefix chosen in the dashboard.
+echo "Connect with roles for this site only\n";
+$connect = function ( Browser $b ): string {
+	$r = $b->get( WP . '/wp-admin/options-general.php?page=faable-auth' );
+	preg_match( '/name="action" value="faable_auth_connect".*?name="_wpnonce" value="([^"]+)"/s', $r['body'], $m );
+	$r = $b->post( WP . '/wp-admin/admin-post.php', array( 'action' => 'faable_auth_connect', '_wpnonce' => $m[1] ?? '' ) );
+	$hops = $b->follow( $r['location'] );
+	return json_encode( array( 'nonce' => isset( $m[1] ), 'start' => $r['status'] . ' ' . $r['location'], 'hops' => array_map( fn( $h ) => $h['status'] . ' ' . $h['url'] . ' -> ' . $h['location'], $hops ), 'last' => substr( strip_tags( (string) end( $hops )['body'] ), 0, 300 ) ) );
+};
+sleep( 3 ); // the managed constants were just deleted.
+idp( '/test/next-prefix?p=blog' );
+$trace = $connect( $e );
+check( 'Connect: the prefix chosen in the dashboard is stored', 'blog' === wp_cli( 'option pluck faable_auth_settings role_prefix' ), $trace );
+idp( '/test/next-prefix?p=' );
+$connect( $e );
+check( 'Connect without a prefix (shared roles, or an older auth): none stored', '' === wp_cli( 'option pluck faable_auth_settings role_prefix' ) );
 
 // WordPress address != site address (WordPress in a subdirectory): the
 // callback and the logout return live where wp-login.php is, and Connect

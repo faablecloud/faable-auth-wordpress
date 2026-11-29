@@ -37,6 +37,66 @@ final class RoleMapper {
 	}
 
 	/**
+	 * The default map for a site whose roles are its own (several WordPress
+	 * sites on one tenant): `<prefix>:administrator` => administrator, and so
+	 * on. Unprefixed tenant roles map to nothing, so an `editor` of the tenant
+	 * is not an editor here. `administrator` comes before `admin` so that
+	 * UserSync writes `<prefix>:administrator`.
+	 *
+	 * @param string $prefix A valid prefix (see valid_prefix()).
+	 * @return array<string,string>
+	 */
+	public static function site_map( string $prefix ): array {
+		$map = array();
+		foreach ( self::default_map() as $faable => $wp ) {
+			$map[ $prefix . ':' . $faable ] = $wp;
+		}
+		return $map;
+	}
+
+	/**
+	 * Whether a role prefix is usable: a lowercase slug, 1-40 characters. It
+	 * becomes part of tenant role names (auth checks the same pattern when
+	 * the dashboard hands it over).
+	 *
+	 * @param string $prefix Prefix.
+	 */
+	public static function valid_prefix( string $prefix ): bool {
+		return 1 === preg_match( '/^[a-z0-9][a-z0-9-]{0,39}$/', $prefix );
+	}
+
+	/**
+	 * The map in effect: an explicit map wins, unless it is just the default
+	 * one written out (the settings page saves what it shows), in which case
+	 * the prefix, when set, gives the site its own roles.
+	 *
+	 * @param string $text   Raw map (empty = automatic).
+	 * @param string $prefix Role prefix ('' = roles shared with the tenant).
+	 * @return array<string,string>
+	 */
+	public static function effective( string $text, string $prefix ): array {
+		$map = self::parse( $text );
+		if ( '' !== $prefix && self::valid_prefix( $prefix ) && ( '' === trim( $text ) || $map == self::default_map() ) ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- same pairs, any order.
+			return self::site_map( $prefix );
+		}
+		return $map;
+	}
+
+	/**
+	 * Whether a map is one of the automatic ones (default, or the site map
+	 * of `$prefix`): saving it stores "automatic", so a later prefix change
+	 * moves the map with it.
+	 *
+	 * @param array  $map    Map.
+	 * @param string $prefix Current prefix.
+	 */
+	public static function is_automatic( array $map, string $prefix ): bool {
+		// phpcs:disable Universal.Operators.StrictComparisons.LooseEqual -- same pairs, any order.
+		return $map == self::default_map() || ( '' !== $prefix && self::valid_prefix( $prefix ) && $map == self::site_map( $prefix ) );
+		// phpcs:enable
+	}
+
+	/**
 	 * Parse the textual map used by the settings page and the
 	 * FAABLE_AUTH_ROLE_MAP env var. Accepts JSON (`{"staff":"editor"}`) or
 	 * one `faable_role = wp_role` per line (`,` or `;` also separate pairs).

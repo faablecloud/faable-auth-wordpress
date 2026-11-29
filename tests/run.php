@@ -64,6 +64,22 @@ check( 'custom WP role ranks below core roles', 'author' === RoleMapper::resolve
 check( 'role missing in the site is skipped', null === RoleMapper::resolve( array( 'shop' ), array( 'shop' => 'shop_manager' ), array( 'administrator', 'editor' ) ) );
 check( 'round trip text', $custom === RoleMapper::parse( RoleMapper::to_text( $custom ) ) );
 
+echo "RoleMapper — roles for this site only (several sites on one tenant)\n";
+$site = RoleMapper::site_map( 'blog' );
+check( 'site map prefixes every default role', 'editor' === RoleMapper::resolve( array( 'blog:editor' ), $site ) );
+check( 'an unprefixed tenant role gives no access to a prefixed site', null === RoleMapper::resolve( array( 'editor', 'administrator' ), $site ) );
+check( 'another site\'s role gives no access', null === RoleMapper::resolve( array( 'shop:administrator' ), $site ) );
+check( 'site map: administrator comes before the admin alias (UserSync writes it)', 'blog:administrator' === array_search( 'administrator', $site, true ) );
+check( 'prefix: lowercase slug', RoleMapper::valid_prefix( 'blog-example-com' ) && RoleMapper::valid_prefix( 'a' ) );
+check( 'prefix: refuses uppercase, colon, leading hyphen, empty, > 40', ! RoleMapper::valid_prefix( 'Blog' ) && ! RoleMapper::valid_prefix( 'blog:x' ) && ! RoleMapper::valid_prefix( '-blog' ) && ! RoleMapper::valid_prefix( '' ) && ! RoleMapper::valid_prefix( str_repeat( 'a', 41 ) ) );
+check( 'effective: empty map + prefix = site map', $site === RoleMapper::effective( '', 'blog' ) );
+check( 'effective: empty map, no prefix = default map', RoleMapper::default_map() === RoleMapper::effective( '', '' ) );
+check( 'effective: the default map written out + prefix = site map (a settings page saved before prefixes)', $site === RoleMapper::effective( RoleMapper::to_text( RoleMapper::default_map() ), 'blog' ) );
+check( 'effective: a custom map wins over the prefix', array( 'staff' => 'editor' ) === RoleMapper::effective( 'staff = editor', 'blog' ) );
+check( 'effective: an invalid prefix counts as none', RoleMapper::default_map() === RoleMapper::effective( '', 'Blog!' ) );
+check( 'automatic: default and site map are automatic, a custom map is not', RoleMapper::is_automatic( RoleMapper::default_map(), 'blog' ) && RoleMapper::is_automatic( $site, 'blog' ) && ! RoleMapper::is_automatic( array( 'staff' => 'editor' ), 'blog' ) );
+check( 'automatic: another prefix\'s site map is not this site\'s', ! RoleMapper::is_automatic( RoleMapper::site_map( 'shop' ), 'blog' ) );
+
 // ---------------------------------------------------------------- JWT
 echo "JWT\n";
 $key  = openssl_pkey_new( array( 'private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA ) );

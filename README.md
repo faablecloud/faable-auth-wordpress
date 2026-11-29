@@ -12,7 +12,7 @@ Auth tenant.
 
 - **Sign in with Faable only.** `wp-login.php` shows a **Log in with Faable** button, and password
   logins, resets, registration and XML-RPC authentication are turned off.
-- **Roles from Faable Auth,** synced on every login.
+- **Roles from Faable Auth,** synced on every login, shared by every site of the tenant or, with a role prefix (`FAABLE_AUTH_ROLE_PREFIX`), only this site's.
 - **Headless front-ends.** The REST API accepts machine-to-machine access tokens.
 - **Emergency access** from day one, in case Faable Auth cannot be reached.
 
