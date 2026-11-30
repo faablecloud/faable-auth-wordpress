@@ -4,7 +4,7 @@ Tags: login, sso, openid connect, oidc, authentication
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -96,7 +96,7 @@ Multisite is not supported in this version.
 This plugin connects to Faable services. It does nothing until it is configured.
 
 * **Your Faable Auth tenant** (the domain you configure, e.g. `https://<tenant>.auth.faable.link`). When someone logs in, their browser is sent to the tenant's login page, and the site calls the tenant to read its configuration and signing keys, exchange the login code for tokens and read the user's roles. The site receives the user's ID, name, email and roles. When a REST request carries a Bearer token, the site may fetch the tenant's public signing keys.
-* **Faable dashboard and platform tenant** (`https://dashboard.faable.com`, `https://faable.auth.faable.link`), only when an administrator presses "Connect with Faable": the browser goes to the dashboard with the site URL, and the site then exchanges a one-time code for its client credentials.
+* **Faable dashboard and platform tenant** (`https://dashboard.faable.com`, `https://faable.auth.faable.link`), only when an administrator presses "Connect with Faable": the browser goes to the dashboard with the site URL, and the site then exchanges a one-time code for its client credentials. Links from the plugin to Faable (Connect, the dashboard, the documentation) carry `utm_*` campaign parameters, so Faable's own analytics can tell a visit came from the plugin; the plugin itself sends no analytics.
 * **GitHub** (`https://api.github.com`), only in the build distributed through GitHub releases, to check for plugin updates. The wordpress.org build does not include this.
 
 Faable terms of service: https://faable.com/docs/platform/terms-of-service — privacy policy: https://faable.com/docs/platform/privacy-policy
@@ -113,6 +113,9 @@ Faable terms of service: https://faable.com/docs/platform/terms-of-service — p
 Removing the plugin brings back the normal WordPress login. Users created by the plugin have no local password: each of them sets one with "Lost your password?".
 
 == Changelog ==
+
+= 1.5.1 =
+* Links from the plugin to Faable (Connect with Faable, the dashboard, the documentation) carry campaign parameters (`utm_source=wordpress-plugin`), so a visit that starts in the plugin can be told apart in Faable's analytics. The plugin sends nothing itself.
 
 = 1.5.0 =
 * Roles are re-checked during the session (every 15 minutes by default, `FAABLE_AUTH_ROLE_RECHECK_MINUTES`): a role removed in Faable Auth signs the user out within minutes instead of when the session expires, and a changed role applies without signing in again. If Faable Auth cannot be reached, nobody is signed out. `FAABLE_AUTH_SESSION_HOURS` sets how long a Faable sign-in lasts. Actions: `faable_auth_role_revoked`, `faable_auth_role_changed`.

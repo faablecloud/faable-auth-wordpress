@@ -288,7 +288,44 @@ final class Config {
 	 */
 	public static function manage_url(): string {
 		$tenant = self::tenant_url();
-		return '' !== $tenant ? $tenant : self::DASHBOARD_URL . '/auth';
+		return self::with_utm( '' !== $tenant ? $tenant : self::DASHBOARD_URL . '/auth', 'manage' );
+	}
+
+	/**
+	 * The plugin's documentation.
+	 */
+	public static function docs_url(): string {
+		return self::with_utm( self::DOCS_URL, 'docs' );
+	}
+
+	/**
+	 * The campaign parameters of a link the administrator follows from the
+	 * plugin to Faable, so Faable's own analytics can tell that a visit (and
+	 * a sign-up that starts there) came from the plugin. The plugin itself
+	 * sends nothing anywhere: they only ride in the URL of a link the
+	 * administrator clicks. utm_content says whether the site is on Faable
+	 * hosting (our own installs) or self-hosted.
+	 *
+	 * @param string $campaign Which link: connect, docs, manage, user.
+	 * @return array<string,string>
+	 */
+	public static function utm( string $campaign ): array {
+		return array(
+			'utm_source'   => 'wordpress-plugin',
+			'utm_medium'   => 'plugin',
+			'utm_campaign' => $campaign,
+			'utm_content'  => self::is_managed() ? 'faable-hosting' : 'self-hosted',
+		);
+	}
+
+	/**
+	 * `$url` with the campaign parameters (Config::utm) added.
+	 *
+	 * @param string $url      Link.
+	 * @param string $campaign Which link.
+	 */
+	public static function with_utm( string $url, string $campaign ): string {
+		return $url . ( str_contains( $url, '?' ) ? '&' : '?' ) . http_build_query( self::utm( $campaign ), '', '&', PHP_QUERY_RFC3986 );
 	}
 
 	/**
@@ -317,7 +354,7 @@ final class Config {
 		if ( '' === $tenant || ! preg_match( '/^user_[A-Za-z0-9]+$/', $sub ) ) {
 			return '';
 		}
-		return $tenant . '/user/' . $sub;
+		return self::with_utm( $tenant . '/user/' . $sub, 'user' );
 	}
 
 	/**

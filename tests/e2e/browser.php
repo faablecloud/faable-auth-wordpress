@@ -105,6 +105,7 @@ $r = $admin->post( WP . '/wp-admin/admin-post.php', array( 'action' => 'faable_a
 $c = q( $r['location'] );
 check( 'Connect redirects to the dashboard', 302 === $r['status'] && str_starts_with( $r['location'], IDP . '/connect/wordpress?' ), $r['location'] );
 check( 'Connect sends site_url, return_to, state, S256 challenge', 'http://wp.test' === ( $c['site_url'] ?? '' ) && WP . '/wp-admin/admin-post.php?action=faable_auth_connect_return' === ( $c['return_to'] ?? '' ) && 43 === strlen( $c['state'] ?? '' ) && 43 === strlen( $c['code_challenge'] ?? '' ) && 'S256' === ( $c['code_challenge_method'] ?? '' ), json_encode( $c ) );
+check( 'Connect marks the visit as coming from the plugin (campaign parameters, self-hosted)', 'wordpress-plugin' === ( $c['utm_source'] ?? '' ) && 'plugin' === ( $c['utm_medium'] ?? '' ) && 'connect' === ( $c['utm_campaign'] ?? '' ) && 'self-hosted' === ( $c['utm_content'] ?? '' ), json_encode( $c ) );
 check( 'Connect says which plugin version asks (the dashboard offers role prefixes from 1.2.0)', preg_match( '/^\d+\.\d+\.\d+/', $c['plugin_version'] ?? '' ) && version_compare( $c['plugin_version'], '1.2.0', '>=' ), json_encode( $c ) );
 $hops = $admin->follow( $r['location'] );
 $last = end( $hops );
@@ -300,8 +301,8 @@ $r = $e->get( WP . '/wp-admin/options-general.php?page=faable-auth' );
 check( 'settings page says Managed by Faable', 200 === $r['status'] && str_contains( $r['body'], 'Managed by Faable' ) && str_contains( $r['body'], 'this site signs in with Faable Auth.' ), substr( strip_tags( $r['body'] ), 0, 300 ) );
 check( '... with no Connect or Disconnect', ! str_contains( $r['body'], 'value="faable_auth_connect"' ) && ! str_contains( $r['body'], 'value="faable_auth_disconnect"' ) );
 check( '... and the connection read-only (no domain/client/secret inputs)', ! str_contains( $r['body'], 'name="faable_auth[domain]"' ) && ! str_contains( $r['body'], 'name="faable_auth[client_id]"' ) && ! str_contains( $r['body'], 'name="faable_auth[client_secret]"' ) && str_contains( $r['body'], 'client_wp' ) && ! str_contains( $r['body'], 'client_stale' ) );
-check( '... with the tenant link from the platform env, not the stale option', str_contains( $r['body'], 'href="https://dashboard.faable.com/auth/project_6a8ebd6160324d4631c12edc/account/account_6aab075db8185a5d3bd64caf"' ) && ! str_contains( $r['body'], 'account_000000000000000000000bad' ) && str_contains( $r['body'], 'Manage users and roles in Faable' ) );
-check( '... and the documentation link', str_contains( $r['body'], 'href="https://faable.com/docs/auth/integrations/wordpress"' ) );
+check( '... with the tenant link from the platform env, not the stale option', str_contains( $r['body'], 'href="https://dashboard.faable.com/auth/project_6a8ebd6160324d4631c12edc/account/account_6aab075db8185a5d3bd64caf?utm_source=wordpress-plugin&#038;utm_medium=plugin&#038;utm_campaign=manage&#038;utm_content=faable-hosting"' ) && ! str_contains( $r['body'], 'account_000000000000000000000bad' ) && str_contains( $r['body'], 'Manage users and roles in Faable' ) );
+check( '... and the documentation link', str_contains( $r['body'], 'href="https://faable.com/docs/auth/integrations/wordpress?utm_source=wordpress-plugin&#038;utm_medium=plugin&#038;utm_campaign=docs&#038;utm_content=faable-hosting"' ) );
 check( '... the role map stays editable', (bool) preg_match( '/<textarea name="faable_auth\[role_map\]"[^>]*>/', $r['body'], $ta ) && ! str_contains( $ta[0] ?? '', 'readonly' ) );
 preg_match( '/name="action" value="faable_auth_save".*?name="_wpnonce" value="([^"]+)"/s', $r['body'], $m );
 $r = $e->post( WP . '/wp-admin/admin-post.php', array( 'action' => 'faable_auth_save', '_wpnonce' => $m[1] ?? '', 'faable_auth' => array( 'domain' => 'https://evil.example', 'client_id' => 'client_evil', 'client_secret' => 'evil', 'role_map' => "editor = editor\nstaff = author" ) ) );
@@ -315,7 +316,7 @@ check( 'managed: alice signs in through the platform client', 302 === ( $hops[2]
 $alice_id = trim( wp_cli( 'user get alice --field=ID' ) );
 $r        = $e->get( WP . '/wp-admin/user-edit.php?user_id=' . $alice_id );
 check( 'profile: alice is Managed by Faable Auth', str_contains( $r['body'], 'Managed by Faable Auth' ) );
-check( '... with her page in the Faable dashboard', str_contains( $r['body'], 'href="https://dashboard.faable.com/auth/project_6a8ebd6160324d4631c12edc/account/account_6aab075db8185a5d3bd64caf/user/user_alice"' ) );
+check( '... with her page in the Faable dashboard', str_contains( $r['body'], 'href="https://dashboard.faable.com/auth/project_6a8ebd6160324d4631c12edc/account/account_6aab075db8185a5d3bd64caf/user/user_alice?utm_source=wordpress-plugin&#038;utm_medium=plugin&#038;utm_campaign=user&#038;utm_content=faable-hosting"' ) );
 
 echo "\nLocal users with Application Passwords\n";
 // Listed first: a listed user is never pushed to Faable Auth (UserSync).

@@ -163,7 +163,7 @@ final class Admin {
 	 */
 	public static function row_meta( $links, $file ) {
 		if ( plugin_basename( FAABLE_AUTH_FILE ) === $file ) {
-			$links[] = '<a href="' . esc_url( Config::DOCS_URL ) . '" target="_blank" rel="noopener">' . esc_html__( 'Documentation', 'faable-auth' ) . '</a>';
+			$links[] = '<a href="' . esc_url( Config::docs_url() ) . '" target="_blank" rel="noopener">' . esc_html__( 'Documentation', 'faable-auth' ) . '</a>';
 		}
 		return $links;
 	}
@@ -218,7 +218,7 @@ final class Admin {
 				// What this plugin understands: the dashboard offers "roles for
 				// this site only" from 1.2.0 (an older one ignores role_prefix).
 				'plugin_version'        => FAABLE_AUTH_VERSION,
-			),
+			) + Config::utm( 'connect' ),
 			'',
 			'&',
 			PHP_QUERY_RFC3986
@@ -545,7 +545,7 @@ final class Admin {
 			<?php if ( $configured ) : ?>
 				<p class="faable-auth-manage">
 					<a class="button button-primary" href="<?php echo esc_url( Config::manage_url() ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Manage users and roles in Faable', 'faable-auth' ); ?> <span aria-hidden="true">↗</span></a>
-					<a class="button" href="<?php echo esc_url( Config::DOCS_URL ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Documentation', 'faable-auth' ); ?></a>
+					<a class="button" href="<?php echo esc_url( Config::docs_url() ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Documentation', 'faable-auth' ); ?></a>
 				</p>
 				<p class="description"><?php esc_html_e( 'Opens your Faable Auth tenant in the Faable dashboard: invite users, give them a role (administrator, editor, author…) and see who signed in.', 'faable-auth' ); ?></p>
 			<?php endif; ?>
