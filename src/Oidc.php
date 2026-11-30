@@ -216,10 +216,11 @@ final class Oidc {
 	 * project gets 100 M2M tokens a month, and this keeps one site to about one
 	 * a day.
 	 *
-	 * @param string $sub User id (user_…).
+	 * @param string $sub     User id (user_…).
+	 * @param int    $timeout Seconds to wait (the periodic re-check waits less than a login).
 	 * @return string[]|\WP_Error Role names.
 	 */
-	public function user_roles( string $sub ) {
+	public function user_roles( string $sub, int $timeout = 10 ) {
 		$token = $this->management_token();
 		if ( is_wp_error( $token ) ) {
 			return $token;
@@ -227,7 +228,7 @@ final class Oidc {
 		$res  = wp_remote_get(
 			$this->issuer . '/user/' . rawurlencode( $sub ) . '/roles',
 			array(
-				'timeout' => 10,
+				'timeout' => $timeout,
 				'headers' => array(
 					'Accept'        => 'application/json',
 					'Authorization' => 'Bearer ' . $token,

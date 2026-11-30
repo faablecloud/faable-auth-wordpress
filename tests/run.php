@@ -13,7 +13,7 @@
 define( 'FAABLE_AUTH_TESTING', true );
 define( 'ABSPATH', __DIR__ . '/' ); // the classes refuse to load outside WordPress.
 $root = dirname( __DIR__ );
-foreach ( array( 'Jwt', 'Pkce', 'RoleMapper', 'BreakGlass', 'LoginLink', 'Crypto', 'Backchannel' ) as $c ) {
+foreach ( array( 'Jwt', 'Pkce', 'RoleMapper', 'BreakGlass', 'LoginLink', 'Crypto', 'Backchannel', 'Recheck' ) as $c ) {
 	require $root . '/src/' . $c . '.php';
 }
 
@@ -24,6 +24,7 @@ use FaableAuth\Jwt;
 use FaableAuth\JwtException;
 use FaableAuth\LoginLink;
 use FaableAuth\Pkce;
+use FaableAuth\Recheck;
 use FaableAuth\RoleMapper;
 
 $GLOBALS['fails'] = 0;
@@ -196,6 +197,18 @@ check( 'configured = faable only', BreakGlass::MODE_FAABLE === BreakGlass::login
 check( 'configured + break glass = both', BreakGlass::MODE_BOTH === BreakGlass::login_mode( true, true ) );
 check( 'passwords refused in faable mode', false === BreakGlass::passwords_allowed( BreakGlass::MODE_FAABLE ) );
 check( 'passwords allowed with break glass', true === BreakGlass::passwords_allowed( BreakGlass::MODE_BOTH ) );
+
+// ---------------------------------------------------------------- Role re-check
+echo "Role re-check\n";
+check( 'never checked = due', Recheck::due( 0, 1000, 900 ) );
+check( 'checked 14 min ago = not due', ! Recheck::due( 1000, 1000 + 899, 900 ) );
+check( 'checked 15 min ago = due', Recheck::due( 1000, 1000 + 900, 900 ) );
+check( 'a mark from the future = due', Recheck::due( 5000, 1000, 900 ) );
+check( 'interval 0 = off', ! Recheck::due( 0, 1000, 0 ) );
+check( 'no mapped role ends the session', 'end' === Recheck::decision( null, array( 'editor' ) ) && 'end' === Recheck::decision( '', array( 'editor' ) ) );
+check( 'same role is kept', 'keep' === Recheck::decision( 'editor', array( 'editor' ) ) );
+check( 'another role is set (a downgrade too)', 'set' === Recheck::decision( 'subscriber', array( 'administrator' ) ) );
+check( 'extra WordPress roles are replaced', 'set' === Recheck::decision( 'editor', array( 'editor', 'shop_manager' ) ) );
 
 // ---------------------------------------------------------------- Login links
 echo "Login links\n";

@@ -510,6 +510,48 @@ check( 'sid only: the session that carries it ends', 200 === $r['status'] && ! $
 $r = $e->get( WP . '/wp-admin/options-general.php?page=faable-auth' );
 check( 'settings page shows the back-channel logout URL', str_contains( $r['body'], WP . '/wp-login.php?faable-auth=backchannel-logout' ) );
 
+// --- Periodic role re-check: a role taken away in Faable Auth ends the open
+// session within FAABLE_AUTH_ROLE_RECHECK_MINUTES, not 48 h later. The test
+// ages the mark of the last check instead of waiting 15 minutes.
+echo "Role re-check\n";
+idp( '/test/set-roles?u=alice&r=editor' );
+$rc = new Browser();
+faable_login( $rc, 'alice' );
+$age = fn() => wp_cli( 'user meta update alice faable_auth_roles_checked ' . ( time() - 3600 ) );
+$checked = fn() => (int) wp_cli( 'user meta get alice faable_auth_roles_checked' );
+check( 'the login marks the roles as just read', abs( time() - $checked() ) < 60 && $in( $rc ) );
+idp( '/test/set-roles?u=alice&r=' );
+check( 'not due yet: the session stays (no call to Faable Auth)', $in( $rc ) && 'editor' === wp_cli( 'user get alice --field=roles' ) );
+idp( '/test/set-roles?u=alice&r=staff' ); // this site maps staff = author
+$age();
+check( 'due, role changed: alice is an author at once, still signed in', $in( $rc ) && 'author' === wp_cli( 'user get alice --field=roles' ) );
+check( '... and the mark moves', abs( time() - $checked() ) < 60 );
+idp( '/test/roles-down?on=1' );
+idp( '/test/set-roles?u=alice&r=' );
+$age();
+check( 'Faable Auth down: nobody is thrown out', $in( $rc ) && 'author' === wp_cli( 'user get alice --field=roles' ) );
+check( '... and the next try is in about a minute', ( $d = time() - $checked() ) > 800 && $d < 3600, (string) $d );
+idp( '/test/roles-down' );
+$age();
+$r = $rc->get( WP . '/wp-admin/profile.php' );
+check( 'role taken away: the open session ends on the next check', 302 === $r['status'] && ! $in( $rc ), (string) $r['status'] );
+check( '... alice has no role and no session left', '' === wp_cli( 'user get alice --field=roles' ) && '' === wp_cli( 'user meta get alice session_tokens' ) );
+idp( '/test/set-roles?u=alice&r=editor' );
+$rc = new Browser();
+faable_login( $rc, 'alice' );
+wp_cli( "config set FAABLE_AUTH_ROLE_RECHECK_MINUTES 0 --raw" );
+sleep( 3 ); // OPcache.
+idp( '/test/set-roles?u=alice&r=' );
+$age();
+check( 'FAABLE_AUTH_ROLE_RECHECK_MINUTES 0 turns it off', $in( $rc ) );
+wp_cli( 'config delete FAABLE_AUTH_ROLE_RECHECK_MINUTES' );
+idp( '/test/set-roles?u=alice&r=editor' );
+wp_cli( "config set FAABLE_AUTH_SESSION_HOURS 2 --raw" );
+sleep( 3 );
+$exp = wp_cli( "eval 'echo apply_filters( \"auth_cookie_expiration\", 172800, get_user_by( \"login\", \"alice\" )->ID, false ), \"|\", apply_filters( \"auth_cookie_expiration\", 172800, 1, false );'" );
+wp_cli( 'config delete FAABLE_AUTH_SESSION_HOURS' );
+check( 'FAABLE_AUTH_SESSION_HOURS sets how long a Faable sign-in lasts', str_starts_with( $exp, '7200|' ), $exp );
+
 // WordPress address != site address (WordPress in a subdirectory): the
 // callback and the logout return live where wp-login.php is, and Connect
 // sends that base, so `<site_url>/wp-login.php?faable-auth=callback` (what

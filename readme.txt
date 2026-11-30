@@ -4,7 +4,7 @@ Tags: login, sso, openid connect, oidc, authentication
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Faable Auth makes your site an OpenID Connect client of your Faable Auth tenant:
 
 * **Sign in with Faable only.** wp-login.php shows a "Log in with Faable" button instead of the username and password form. Password resets, registration, XML-RPC authentication and Application Passwords are turned off.
 * **Accounts without local passwords.** Users are created on their first login, without a usable local password.
-* **Roles from Faable Auth, re-synced on every login.** Users get the WordPress role their Faable Auth role maps to (administrator, editor, author, contributor, subscriber by default; the map is configurable). A user without a mapped role gets no account and sees why.
+* **Roles from Faable Auth, re-synced on every login and every 15 minutes.** Users get the WordPress role their Faable Auth role maps to (administrator, editor, author, contributor, subscriber by default; the map is configurable). A user without a mapped role gets no account and sees why, and one whose role is removed is signed out within minutes.
 * **Headless front-ends.** The REST API accepts Faable Auth machine-to-machine (client_credentials) access tokens instead of Basic Auth with an Application Password.
 * **Emergency access from day one** (see below).
 
@@ -61,9 +61,11 @@ The roles of a user are read from the ID token's `roles` claim when the site req
 
 Roles are managed in the project's Faable Auth tenant: being a member of the Faable project gives no role on the site.
 
+Roles are read again during the session, every 15 minutes by default, on the next page a signed-in user opens: a role changed in Faable Auth applies within that time, and a user left without a role of the site is signed out of every session. If Faable Auth cannot be reached, nobody is signed out and the check is tried again a minute later. Set the interval in minutes with `FAABLE_AUTH_ROLE_RECHECK_MINUTES` (`0` turns it off), and how long a Faable sign-in lasts with `FAABLE_AUTH_SESSION_HOURS` (WordPress's default otherwise, 48 hours).
+
 = Back-channel logout =
 
-When a Faable session ends (the user signs out of another site of the tenant with federated logout, an administrator revokes their sessions in the dashboard, or the password changes), Faable Auth tells the site server to server and its WordPress sessions from that sign-in end too (OpenID Connect Back-Channel Logout). The client's back-channel logout URL is `<WordPress address>/wp-login.php?faable-auth=backchannel-logout` (shown in Settings → Faable Auth → Logout); Connect with Faable registers it. Sessions started before 1.3.0 end when they expire, or with a logout of every session of the user. Removing a role in Faable Auth does not end an open session: the role is read again on the next login.
+When a Faable session ends (the user signs out of another site of the tenant with federated logout, an administrator revokes their sessions in the dashboard, or the password changes), Faable Auth tells the site server to server and its WordPress sessions from that sign-in end too (OpenID Connect Back-Channel Logout). The client's back-channel logout URL is `<WordPress address>/wp-login.php?faable-auth=backchannel-logout` (shown in Settings → Faable Auth → Logout); Connect with Faable registers it. Sessions started before 1.3.0 end when they expire, or with a logout of every session of the user. Removing a role in Faable Auth ends the open sessions within the role re-check interval (see Roles).
 
 = Several WordPress sites on one tenant =
 
@@ -111,6 +113,9 @@ Faable terms of service: https://faable.com/docs/platform/terms-of-service — p
 Removing the plugin brings back the normal WordPress login. Users created by the plugin have no local password: each of them sets one with "Lost your password?".
 
 == Changelog ==
+
+= 1.5.0 =
+* Roles are re-checked during the session (every 15 minutes by default, `FAABLE_AUTH_ROLE_RECHECK_MINUTES`): a role removed in Faable Auth signs the user out within minutes instead of when the session expires, and a changed role applies without signing in again. If Faable Auth cannot be reached, nobody is signed out. `FAABLE_AUTH_SESSION_HOURS` sets how long a Faable sign-in lasts. Actions: `faable_auth_role_revoked`, `faable_auth_role_changed`.
 
 = 1.4.0 =
 * Test before switching: a new connection keeps the native login next to the Faable button until a test sign-in as an administrator works (Settings → Faable Auth → Test sign-in with Faable). Sites connected before keep working as they are.

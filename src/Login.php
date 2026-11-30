@@ -290,6 +290,7 @@ final class Login {
 		}
 
 		update_user_meta( $user->ID, self::META_IDTOK, (string) $tokens['id_token'] );
+		Recheck::mark( $user->ID ); // The roles were just read.
 		wp_set_current_user( $user->ID );
 		// The session records the Faable session (`sid`), so a back-channel
 		// logout of that session ends it (Backchannel).

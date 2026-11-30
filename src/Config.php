@@ -29,6 +29,10 @@
  *                              WordPress users (never signed in with Faable)
  *                              that keep Application Passwords for the REST
  *                              API: a front-end that already calls it with one.
+ *   FAABLE_AUTH_ROLE_RECHECK_MINUTES  Optional. How often the roles of a signed-in
+ *                              user are read again (default 15, 0 = never; Recheck).
+ *   FAABLE_AUTH_SESSION_HOURS  Optional. How long a Faable sign-in lasts (WordPress's
+ *                              default otherwise: 48 h).
  *
  * Managed mode (FAABLE_AUTH_MANAGED, a constant the Faable hosting defines
  * when it loads the plugin as a must-use plugin from its image): the site's

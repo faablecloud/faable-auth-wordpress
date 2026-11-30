@@ -164,6 +164,15 @@ switch ( true ) {
 		file_put_contents( DIR . '/next_prefix', $_GET['p'] ?? '' );
 		json( array( 'ok' => true ) );
 
+	// Test control: the role read of the Management API is down (503).
+	case '/test/roles-down' === $path:
+		if ( empty( $_GET['on'] ) ) {
+			@unlink( DIR . '/roles_down' );
+		} else {
+			file_put_contents( DIR . '/roles_down', '1' );
+		}
+		json( array( 'ok' => true ) );
+
 	case '/test/set-roles' === $path:
 		file_put_contents( DIR . '/roles_' . preg_replace( '/\W/', '', $_GET['u'] ?? '' ), $_GET['r'] ?? '' );
 		json( array( 'ok' => true ) );
@@ -298,6 +307,9 @@ switch ( true ) {
 		$sub = urldecode( $mt[1] );
 		if ( 'GET' === $_SERVER['REQUEST_METHOD'] ) {
 			need_scope( 'read:rolemembers' );
+			if ( is_file( DIR . '/roles_down' ) ) {
+				json( array( 'error' => 'unavailable' ), 503 );
+			}
 		} else {
 			need_scope( 'POST' === $_SERVER['REQUEST_METHOD'] ? 'create:rolemembers' : 'delete:rolemembers' );
 			if ( null === roles_of( $sub ) ) {
