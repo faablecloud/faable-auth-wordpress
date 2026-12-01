@@ -56,6 +56,32 @@ final class Browser {
 	public function post( string $url, array $data ): array {
 		return $this->req( 'POST', $url, $data );
 	}
+	/** The value of the first cookie whose name starts with $prefix ('' if none). */
+	public function cookie( string $prefix ): string {
+		foreach ( (array) file( $this->jar, FILE_IGNORE_NEW_LINES ) as $line ) {
+			$f = explode( "\t", $line );
+			if ( 7 === count( $f ) && str_starts_with( $f[5], $prefix ) ) {
+				return $f[6];
+			}
+		}
+		return '';
+	}
+	/** Remove the cookies whose name starts with $prefix, or give them $value. */
+	public function set_cookie( string $prefix, ?string $value ): void {
+		$out = array();
+		foreach ( (array) file( $this->jar, FILE_IGNORE_NEW_LINES ) as $line ) {
+			$f = explode( "\t", $line );
+			if ( 7 === count( $f ) && str_starts_with( $f[5], $prefix ) ) {
+				if ( null === $value ) {
+					continue;
+				}
+				$f[6] = $value;
+				$line = implode( "\t", $f );
+			}
+			$out[] = $line;
+		}
+		file_put_contents( $this->jar, implode( "\n", $out ) . "\n" );
+	}
 	/** Follow redirects, returning every hop. */
 	public function follow( string $url, int $max = 8 ): array {
 		$hops = array();
@@ -552,6 +578,40 @@ sleep( 3 );
 $exp = wp_cli( "eval 'echo apply_filters( \"auth_cookie_expiration\", 172800, get_user_by( \"login\", \"alice\" )->ID, false ), \"|\", apply_filters( \"auth_cookie_expiration\", 172800, 1, false );'" );
 wp_cli( 'config delete FAABLE_AUTH_SESSION_HOURS' );
 check( 'FAABLE_AUTH_SESSION_HOURS sets how long a Faable sign-in lasts', str_starts_with( $exp, '7200|' ), $exp );
+
+// --- The two session cookies drift apart (§597, from r/ProWordPress): wp-admin
+// still works on the auth cookie while `logged_in` is missing or belongs to a
+// session that ended, so a front-end editor renders as user 0 and its saves
+// fail the nonce check. An admin request re-issues both for its session.
+echo "Cookie re-sync\n";
+idp( '/test/set-roles?u=alice&r=editor' );
+wp_cli( 'user meta delete alice session_tokens' );
+$front  = fn( Browser $b ) => (bool) preg_match( '/<body[^>]*class="[^"]*\blogged-in\b/', $b->get( WP . '/' )['body'] );
+$tokens = fn() => count( (array) json_decode( wp_cli( 'user meta get alice session_tokens --format=json' ), true ) );
+$cs     = new Browser();
+faable_login( $cs, 'alice' );
+check( 'signed in: the front end sees alice', $front( $cs ) && 1 === $tokens() );
+$cs->set_cookie( 'wordpress_logged_in_', null );
+check( 'logged_in gone: the front end is logged out', ! $front( $cs ) );
+check( '... a wp-admin page still works', $in( $cs ) );
+check( '... and puts logged_in back: the front end sees alice again', $front( $cs ) );
+check( '... on the same session (no new one)', 1 === $tokens(), (string) $tokens() );
+list( $other, $other_sid ) = $session();
+$cs->set_cookie( 'wordpress_logged_in_', $other->cookie( 'wordpress_logged_in_' ) );
+$bcl( array( 'sub' => 'user_alice', 'sid' => $other_sid ) );
+check( 'logged_in of a session that ended: the front end is logged out', ! $front( $cs ) );
+$cs->post( WP . '/wp-admin/admin-ajax.php', array( 'action' => 'faable_auth_e2e_nothing' ) );
+check( '... an admin-ajax call (what a page builder makes) re-syncs it', $front( $cs ) );
+check( '... to the session of the auth cookie', 1 === $tokens(), (string) $tokens() );
+// UserSync gives a user made in WordPress a Faable sub; without one it is
+// local (break glass, a service user), which the re-sync leaves alone.
+wp_cli( 'user create localed localed@example.com --role=editor' );
+wp_cli( 'user meta delete localed faable_auth_sub' );
+$p     = q( wp_cli( 'faable-auth login-link localed' ) );
+$plain = new Browser();
+$plain->post( WP . '/wp-login.php', array( 'faable-auth' => 'link', 'u' => $p['u'], 't' => $p['t'] ) );
+$plain->set_cookie( 'wordpress_logged_in_', null );
+check( 'a local user is left alone', $in( $plain ) && '' === $plain->cookie( 'wordpress_logged_in_' ), $plain->cookie( 'wordpress_logged_in_' ) );
 
 // WordPress address != site address (WordPress in a subdirectory): the
 // callback and the logout return live where wp-login.php is, and Connect

@@ -3,7 +3,7 @@
  * Plugin Name:       Faable Auth
  * Plugin URI:        https://github.com/faablecloud/faable-auth-wordpress
  * Description:       Sign in to WordPress with Faable Auth (OpenID Connect). Replaces the password login, syncs roles on every login and accepts Faable machine-to-machine tokens on the REST API.
- * Version:           1.5.1
+ * Version:           1.5.2
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            Faable
@@ -24,13 +24,13 @@ if ( defined( 'FAABLE_AUTH_VERSION' ) ) {
 	return;
 }
 
-define( 'FAABLE_AUTH_VERSION', '1.5.1' );
+define( 'FAABLE_AUTH_VERSION', '1.5.2' );
 define( 'FAABLE_AUTH_FILE', __FILE__ );
 // Where this build is distributed from: 'github' (its releases) or 'wporg',
 // which bin/build-zip.sh --wporg sets.
 define( 'FAABLE_AUTH_DISTRIBUTION', 'github' );
 
-foreach ( array( 'Jwt', 'Pkce', 'RoleMapper', 'BreakGlass', 'Crypto', 'Config', 'Oidc', 'LoginLink', 'Login', 'Backchannel', 'Recheck', 'UserSync', 'UserEnumeration', 'Rest', 'Admin' ) as $faable_auth_class ) {
+foreach ( array( 'Jwt', 'Pkce', 'RoleMapper', 'BreakGlass', 'Crypto', 'Config', 'Oidc', 'LoginLink', 'Login', 'Backchannel', 'Recheck', 'CookieSync', 'UserSync', 'UserEnumeration', 'Rest', 'Admin' ) as $faable_auth_class ) {
 	require_once __DIR__ . '/src/' . $faable_auth_class . '.php';
 }
 unset( $faable_auth_class );
@@ -63,6 +63,7 @@ add_action(
 		FaableAuth\Login::init();
 		FaableAuth\Backchannel::init();
 		FaableAuth\Recheck::init();
+		FaableAuth\CookieSync::init();
 		FaableAuth\UserSync::init();
 		FaableAuth\UserEnumeration::init();
 		FaableAuth\Rest::init();

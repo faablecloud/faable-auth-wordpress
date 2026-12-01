@@ -13,12 +13,13 @@
 define( 'FAABLE_AUTH_TESTING', true );
 define( 'ABSPATH', __DIR__ . '/' ); // the classes refuse to load outside WordPress.
 $root = dirname( __DIR__ );
-foreach ( array( 'Jwt', 'Pkce', 'RoleMapper', 'BreakGlass', 'LoginLink', 'Crypto', 'Backchannel', 'Recheck' ) as $c ) {
+foreach ( array( 'Jwt', 'Pkce', 'RoleMapper', 'BreakGlass', 'LoginLink', 'Crypto', 'Backchannel', 'Recheck', 'CookieSync' ) as $c ) {
 	require $root . '/src/' . $c . '.php';
 }
 
 use FaableAuth\Backchannel;
 use FaableAuth\BreakGlass;
+use FaableAuth\CookieSync;
 use FaableAuth\Crypto;
 use FaableAuth\Jwt;
 use FaableAuth\JwtException;
@@ -209,6 +210,18 @@ check( 'no mapped role ends the session', 'end' === Recheck::decision( null, arr
 check( 'same role is kept', 'keep' === Recheck::decision( 'editor', array( 'editor' ) ) );
 check( 'another role is set (a downgrade too)', 'set' === Recheck::decision( 'subscriber', array( 'administrator' ) ) );
 check( 'extra WordPress roles are replaced', 'set' === Recheck::decision( 'editor', array( 'editor', 'shop_manager' ) ) );
+
+// ---------------------------------------------------------------- CookieSync (§597)
+echo "CookieSync\n";
+$auth = array( 'username' => 'alice', 'expiration' => 5000, 'token' => 'tok-a', 'hmac' => 'h', 'scheme' => 'auth' );
+$li   = array( 'username' => 'alice', 'expiration' => 5000, 'token' => 'tok-a', 'hmac' => 'h', 'scheme' => 'logged_in' );
+check( 'same session, in date: nothing to do', '' === CookieSync::reason( $auth, $li, 1000 ) );
+check( 'logged_in missing', 'missing' === CookieSync::reason( $auth, false, 1000 ) );
+check( 'logged_in without a token', 'missing' === CookieSync::reason( $auth, array( 'token' => '' ) + $li, 1000 ) );
+check( 'logged_in of another session', 'other-session' === CookieSync::reason( $auth, array( 'token' => 'tok-b' ) + $li, 1000 ) );
+check( 'logged_in of another user', 'other-user' === CookieSync::reason( $auth, array( 'username' => 'bob' ) + $li, 1000 ) );
+check( 'logged_in expired', 'expired' === CookieSync::reason( $auth, array( 'expiration' => 999 ) + $li, 1000 ) );
+check( 'no auth cookie to sync from: nothing', '' === CookieSync::reason( false, false, 1000 ) );
 
 // ---------------------------------------------------------------- Login links
 echo "Login links\n";

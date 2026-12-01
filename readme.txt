@@ -4,7 +4,7 @@ Tags: login, sso, openid connect, oidc, authentication
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.5.1
+Stable tag: 1.5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -113,6 +113,9 @@ Faable terms of service: https://faable.com/docs/platform/terms-of-service — p
 Removing the plugin brings back the normal WordPress login. Users created by the plugin have no local password: each of them sets one with "Lost your password?".
 
 == Changelog ==
+
+= 1.5.2 =
+* WordPress's two session cookies are kept on the same session. When the front-end cookie (`logged_in`) went missing or belonged to a session that had ended while the wp-admin one was still valid, a front-end editor such as Elementor or Breakdance loaded as logged out and every save failed with "Failed security check". Now any wp-admin or admin-ajax request re-issues both cookies for its own session (no new session, same expiry) and logs it. Faable users only. Action: `faable_auth_cookies_resynced`.
 
 = 1.5.1 =
 * Links from the plugin to Faable (Connect with Faable, the dashboard, the documentation) carry campaign parameters (`utm_source=wordpress-plugin`), so a visit that starts in the plugin can be told apart in Faable's analytics. The plugin sends nothing itself.
