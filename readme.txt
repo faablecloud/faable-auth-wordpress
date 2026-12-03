@@ -122,6 +122,7 @@ Removing the plugin brings back the normal WordPress login. Users created by the
 
 = 1.5.0 =
 * Roles are re-checked during the session (every 15 minutes by default, `FAABLE_AUTH_ROLE_RECHECK_MINUTES`): a role removed in Faable Auth signs the user out within minutes instead of when the session expires, and a changed role applies without signing in again. If Faable Auth cannot be reached, nobody is signed out. `FAABLE_AUTH_SESSION_HOURS` sets how long a Faable sign-in lasts. Actions: `faable_auth_role_revoked`, `faable_auth_role_changed`.
+* Thanks to PeepSo for the regression case behind this release: a session that was already open before a role is removed has to be signed out on its next request.
 
 = 1.4.0 =
 * Test before switching: a new connection keeps the native login next to the Faable button until a test sign-in as an administrator works (Settings → Faable Auth → Test sign-in with Faable). Sites connected before keep working as they are.
